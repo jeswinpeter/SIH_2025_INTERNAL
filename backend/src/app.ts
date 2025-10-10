@@ -11,10 +11,11 @@ import logger from './config/logger';
 
 // Import routes
 import authRoutes from './routes/auth.routes';
+import credentialRoutes from './routes/credential.routes';
+import institutionRoutes from './routes/institution.routes';
+import adminRoutes from './routes/admin.routes';
 // import userRoutes from './routes/user.routes';
 // import issuerRoutes from './routes/issuer.routes';
-// import credentialRoutes from './routes/credential.routes';
-// import adminRoutes from './routes/admin.routes';
 
 // Import middleware (will create these next)
 // import { errorHandler } from './middleware/error.middleware';
@@ -102,10 +103,11 @@ class App {
   private initializeRoutes(): void {
     // API routes
     this.app.use('/api/auth', authRoutes);
+    this.app.use('/api/credentials', credentialRoutes);
+    this.app.use('/api/institutions', institutionRoutes);
+    this.app.use('/api/admin', adminRoutes);
     // this.app.use('/api/users', userRoutes);
     // this.app.use('/api/issuers', issuerRoutes);
-    // this.app.use('/api/credentials', credentialRoutes);
-    // this.app.use('/api/admin', adminRoutes);
 
     // Temporary route for testing
     this.app.get('/api/test', async (req: Request, res: Response) => {

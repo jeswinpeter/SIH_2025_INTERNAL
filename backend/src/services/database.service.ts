@@ -91,17 +91,22 @@ class DatabaseService {
     });
   }
 
-  // Institution operations
+  // Institution operations (basic methods for compatibility)
   async createInstitution(data: {
     userId: string;
     name: string;
+    email: string;
+    contactPerson: string;
     description?: string;
     website?: string;
     logo?: string;
-    registrationDocuments?: string;
+    address?: string;
   }) {
     return this.prisma.institution.create({
-      data,
+      data: {
+        ...data,
+        isAuthorized: false
+      },
       include: {
         user: {
           include: {
@@ -141,7 +146,10 @@ class DatabaseService {
 
   async getPendingInstitutions() {
     return this.prisma.institution.findMany({
-      where: { verificationStatus: 'PENDING' },
+      where: { 
+        isAuthorized: false,
+        authorizationRequestedAt: { not: null }
+      },
       include: {
         user: {
           include: {
@@ -458,6 +466,163 @@ class DatabaseService {
         resetTime: {
           lt: oneHourAgo,
         },
+      },
+    });
+  }
+
+  // Aliases and additional methods for credential service
+  async getUserById(id: string) {
+    return this.findUserById(id);
+  }
+
+  async getUserByWallet(walletAddress: string) {
+    return this.findUserByWallet(walletAddress);
+  }
+
+  async getCredentialById(id: string) {
+    return this.prisma.credential.findUnique({
+      where: { id },
+      include: {
+        holder: {
+          include: {
+            profile: true,
+          },
+        },
+        issuer: {
+          include: {
+            profile: true,
+          },
+        },
+      },
+    });
+  }
+
+  async getUserCredentials(userId: string, filters?: any) {
+    // Get user first to get wallet address
+    const user = await this.findUserById(userId);
+    if (!user) return [];
+
+    const where: any = {
+      OR: [
+        { holderAddress: user.walletAddress },
+        { issuerAddress: user.walletAddress },
+      ],
+    };
+
+    if (filters?.status && filters.status === 'REVOKED') {
+      where.isRevoked = true;
+    } else if (filters?.status && filters.status === 'ACTIVE') {
+      where.isRevoked = false;
+    }
+
+    return this.prisma.credential.findMany({
+      where,
+      include: {
+        holder: {
+          include: {
+            profile: true,
+          },
+        },
+        issuer: {
+          include: {
+            profile: true,
+          },
+        },
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+    });
+  }
+
+  async updateCredential(id: string, data: any) {
+    return this.prisma.credential.update({
+      where: { id },
+      data,
+    });
+  }
+
+  async searchCredentialsAdvanced(filters: any) {
+    const where: any = {};
+    const page = filters.page || 1;
+    const limit = filters.limit || 10;
+    const skip = (page - 1) * limit;
+
+    if (filters.userId) {
+      const user = await this.findUserById(filters.userId);
+      if (user) {
+        where.OR = [
+          { holderAddress: user.walletAddress },
+          { issuerAddress: user.walletAddress },
+        ];
+      }
+    }
+
+    if (filters.status && filters.status === 'REVOKED') {
+      where.isRevoked = true;
+    } else if (filters.status && filters.status === 'ACTIVE') {
+      where.isRevoked = false;
+    }
+
+    const [credentials, total] = await Promise.all([
+      this.prisma.credential.findMany({
+        where,
+        include: {
+          holder: {
+            include: {
+              profile: true,
+            },
+          },
+          issuer: {
+            include: {
+              profile: true,
+            },
+          },
+        },
+        orderBy: {
+          createdAt: 'desc',
+        },
+        skip,
+        take: limit,
+      }),
+      this.prisma.credential.count({ where }),
+    ]);
+
+    return {
+      credentials,
+      pagination: {
+        page,
+        limit,
+        total,
+        pages: Math.ceil(total / limit),
+      },
+    };
+  }
+
+  async createVerificationLog(data: {
+    credentialId: string;
+    verifierInfo: string;
+    isValid: boolean;
+    verificationDate: Date;
+  }) {
+    // Get credential to get the hash
+    const credential = await this.getCredentialById(data.credentialId);
+    if (!credential) throw new Error('Credential not found');
+
+    return this.prisma.verification.create({
+      data: {
+        credentialHash: credential.credentialHash,
+        verifierAddress: data.verifierInfo,
+        verifierIp: '',
+        verificationResult: JSON.stringify({
+          isValid: data.isValid,
+          holder: credential.holderAddress,
+          issuer: credential.issuerAddress,
+          metadata: credential.metadata,
+          issuedAt: credential.createdAt,
+          isRevoked: credential.isRevoked,
+        }),
+        verifiedAt: data.verificationDate,
       },
     });
   }

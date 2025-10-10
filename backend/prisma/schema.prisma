@@ -55,18 +55,21 @@ model UserProfile {
 
 // Institutions table for credential issuers
 model Institution {
-  id                     String             @id @default(uuid())
-  userId                 String             @unique @map("user_id")
-  name                   String
-  description            String?
-  website                String?
-  logo                   String?
-  verificationStatus     String             @default("PENDING") @map("verification_status") // PENDING, APPROVED, REJECTED
-  isBlockchainRegistered Boolean            @default(false) @map("is_blockchain_registered")
-  registrationDocuments  String?            @map("registration_documents") // JSON string for document URLs
-  adminNotes             String?            @map("admin_notes")
-  createdAt              DateTime           @default(now()) @map("created_at")
-  updatedAt              DateTime           @updatedAt @map("updated_at")
+  id                       String    @id @default(uuid())
+  userId                   String    @unique @map("user_id")
+  name                     String
+  email                    String
+  website                  String?
+  description              String?
+  address                  String?
+  contactPerson            String    @map("contact_person")
+  logo                     String?
+  isAuthorized             Boolean   @default(false) @map("is_authorized")
+  authorizationRequestedAt DateTime? @map("authorization_requested_at")
+  authorizedAt             DateTime? @map("authorized_at")
+  adminNotes               String?   @map("admin_notes")
+  createdAt                DateTime  @default(now()) @map("created_at")
+  updatedAt                DateTime  @updatedAt @map("updated_at")
 
   // Relations
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)

@@ -1,5 +1,10 @@
 import { Request } from 'express';
 
+// Express Request Extensions
+export interface AuthenticatedRequest extends Request {
+  user?: User;
+}
+
 // User Types
 export interface User {
   id: string;
@@ -30,19 +35,82 @@ export enum UserType {
   ADMIN = 'ADMIN'
 }
 
+// Credential Types
+export interface IssueCredentialData {
+  studentWalletAddress: string;
+  credentialType: string;
+  institutionName: string;
+  courseName: string;
+  dateIssued: string;
+  expirationDate?: string;
+  metadata?: CredentialMetadata;
+}
+
+export interface VerifyCredentialRequest {
+  credentialId: string;
+  credentialHash: string;
+  verifierInfo?: string;
+}
+
+export interface CredentialSearchFilters {
+  userId?: string;
+  credentialType?: string;
+  institution?: string;
+  status?: string;
+  dateFrom?: string;
+  dateTo?: string;
+  page?: number;
+  limit?: number;
+}
+
 // Institution Types
 export interface Institution {
   id: string;
-  userId: string;
+  walletAddress: string;
   name: string;
-  description?: string;
+  email: string;
   website?: string;
+  description?: string;
+  address?: string;
+  contactPerson: string;
   logo?: string;
-  verificationStatus: VerificationStatus;
-  isBlockchainRegistered: boolean;
-  registrationDocuments?: string[];
+  isAuthorized: boolean;
+  authorizationRequestedAt?: Date;
+  authorizedAt?: Date;
   createdAt: Date;
-  updatedAt: Date;
+  updatedAt?: Date;
+}
+
+export interface InstitutionCreateData {
+  walletAddress: string;
+  name: string;
+  email: string;
+  website?: string;
+  description?: string;
+  address?: string;
+  contactPerson: string;
+  isAuthorized: boolean;
+  createdAt: Date;
+}
+
+export interface InstitutionUpdateData {
+  name?: string;
+  email?: string;
+  website?: string;
+  description?: string;
+  address?: string;
+  contactPerson?: string;
+  logo?: string;
+  authorizationRequestedAt?: Date;
+  authorizedAt?: Date;
+  updatedAt?: Date;
+}
+
+export interface InstitutionAnalytics {
+  totalCredentialsIssued: number;
+  credentialsByType: Record<string, number>;
+  recentIssuances: number;
+  studentsServed: number;
 }
 
 export enum VerificationStatus {
@@ -65,15 +133,26 @@ export interface Credential {
 }
 
 export interface CredentialMetadata {
-  course: string;
-  institution: string;
-  studentName: string;
+  // Course information
+  course?: string;
+  institution?: string;
+  studentName?: string;
+  completionDate?: string;
+  certificateId?: string;
+  
+  // Academic details
   grade?: string;
-  completionDate: string;
-  certificateId: string;
+  gpa?: number;
+  credits?: number;
   skills?: string[];
+  
+  // Additional information
   description?: string;
+  courseDescription?: string;
+  instructorName?: string;
   imageUrl?: string;
+  
+  // Flexible metadata
   [key: string]: any;
 }
 
