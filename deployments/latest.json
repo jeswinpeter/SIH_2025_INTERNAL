@@ -1,0 +1,9 @@
+{
+  "network": "amoy",
+  "chainId": "80002",
+  "contractAddress": "0xA1B7563567dF04ee5AE830ed9e3892d274a3EbA8",
+  "deployerAddress": "0x2a8ACFF1384a2428a40FC96Bf5b6051B12086EC0",
+  "transactionHash": "0x8ff3e414fe450d0e74f7086f3d343c0b60a236cd18838a2dacecda98cb93dbfe",
+  "timestamp": "2025-10-10T15:49:25.730Z",
+  "gasUsed": "1468681"
+}

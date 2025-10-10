@@ -1,0 +1,44 @@
+{
+  "name": "blockmaash_dapp",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "HARDHAT_DISABLE_TELEMETRY_PROMPT=true hardhat test",
+    "deploy:local": "HARDHAT_DISABLE_TELEMETRY_PROMPT=true hardhat run scripts/deploy.ts",
+    "deploy:mumbai": "HARDHAT_DISABLE_TELEMETRY_PROMPT=true hardhat run scripts/deploy.ts --network mumbai",
+    "deploy:amoy": "HARDHAT_DISABLE_TELEMETRY_PROMPT=true hardhat run scripts/deploy.ts --network amoy",
+    "check:mumbai": "HARDHAT_DISABLE_TELEMETRY_PROMPT=true hardhat run scripts/check-mumbai.ts",
+    "verify:mumbai": "HARDHAT_DISABLE_TELEMETRY_PROMPT=true hardhat verify --network mumbai",
+    "verify:amoy": "HARDHAT_DISABLE_TELEMETRY_PROMPT=true hardhat verify --network amoy",
+    "interact": "HARDHAT_DISABLE_TELEMETRY_PROMPT=true hardhat run scripts/interact.ts",
+    "simple-test": "HARDHAT_DISABLE_TELEMETRY_PROMPT=true hardhat run scripts/simple-test.ts",
+    "clean": "hardhat clean",
+    "coverage": "hardhat coverage"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@nomicfoundation/hardhat-chai-matchers": "^2.1.0",
+    "@nomicfoundation/hardhat-ethers": "^3.1.0",
+    "@nomicfoundation/hardhat-toolbox": "^6.1.0",
+    "@nomicfoundation/hardhat-verify": "^2.1.1",
+    "@typechain/ethers-v6": "^0.5.1",
+    "@typechain/hardhat": "^9.1.0",
+    "@types/node": "^24.7.1",
+    "chai": "^4.5.0",
+    "ethers": "^6.15.0",
+    "hardhat": "^2.26.3",
+    "hardhat-gas-reporter": "^2.3.0",
+    "solidity-coverage": "^0.8.16",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "^5.4.0",
+    "dotenv": "^17.2.3"
+  }
+}
