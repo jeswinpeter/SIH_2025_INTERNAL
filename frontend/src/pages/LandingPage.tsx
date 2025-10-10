@@ -1,17 +1,17 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContext';
-import Button from '../components/Button';
-import { 
-  Award, 
-  Shield, 
-  Users, 
-  CheckCircle, 
+import React from "react";
+import { Link } from "react-router-dom";
+import { useAuth } from "../contexts/AuthContext";
+import Button from "../components/Button";
+import {
+  Award,
+  Shield,
+  Users,
+  CheckCircle,
   ArrowRight,
   Building2,
   Globe,
-  Lock
-} from 'lucide-react';
+  Lock,
+} from "lucide-react";
 
 const LandingPage: React.FC = () => {
   const { user } = useAuth();
@@ -19,31 +19,33 @@ const LandingPage: React.FC = () => {
   const features = [
     {
       icon: Shield,
-      title: 'Blockchain Security',
-      description: 'Credentials are secured on the blockchain, making them tamper-proof and verifiable.',
+      title: "Blockchain Security",
+      description:
+        "Credentials are secured on the blockchain, making them tamper-proof and verifiable.",
     },
     {
       icon: Users,
-      title: 'Multi-Role Access',
-      description: 'Students, institutions, and verifiers all have tailored experiences.',
+      title: "Multi-Role Access",
+      description:
+        "Students, institutions, and verifiers all have tailored experiences.",
     },
     {
       icon: Globe,
-      title: 'Global Verification',
-      description: 'Verify credentials instantly from anywhere in the world.',
+      title: "Global Verification",
+      description: "Verify credentials instantly from anywhere in the world.",
     },
     {
       icon: Lock,
-      title: 'Privacy First',
-      description: 'Your data remains private while maintaining verifiability.',
+      title: "Privacy First",
+      description: "Your data remains private while maintaining verifiability.",
     },
   ];
 
   const stats = [
-    { label: 'Credentials Issued', value: '10,000+' },
-    { label: 'Verified Institutions', value: '500+' },
-    { label: 'Countries Supported', value: '50+' },
-    { label: 'Verification Rate', value: '99.9%' },
+    { label: "Credentials Issued", value: "10,000+" },
+    { label: "Verified Institutions", value: "500+" },
+    { label: "Countries Supported", value: "50+" },
+    { label: "Verification Rate", value: "99.9%" },
   ];
 
   return (
@@ -55,24 +57,33 @@ const LandingPage: React.FC = () => {
             <main className="mt-10 mx-auto max-w-7xl px-4 sm:mt-12 sm:px-6 md:mt-16 lg:mt-20 lg:px-8 xl:mt-28">
               <div className="sm:text-center lg:text-left">
                 <h1 className="text-4xl tracking-tight font-extrabold text-gray-900 sm:text-5xl md:text-6xl">
-                  <span className="block xl:inline">Secure Digital</span>{' '}
-                  <span className="block text-primary-600 xl:inline">Credentials</span>
+                  <span className="block xl:inline">Secure Digital</span>{" "}
+                  <span className="block text-primary-600 xl:inline">
+                    Credentials
+                  </span>
                 </h1>
                 <p className="mt-3 text-base text-gray-500 sm:mt-5 sm:text-lg sm:max-w-xl sm:mx-auto md:mt-5 md:text-xl lg:mx-0">
-                  Issue, verify, and manage academic credentials on the blockchain. 
-                  Building trust in education through decentralized verification.
+                  Issue, verify, and manage academic credentials on the
+                  blockchain. Building trust in education through decentralized
+                  verification.
                 </p>
                 <div className="mt-5 sm:mt-8 sm:flex sm:justify-center lg:justify-start">
                   <div className="rounded-md shadow">
                     {user ? (
                       <Link to="/dashboard">
-                        <Button size="lg" rightIcon={<ArrowRight className="h-5 w-5" />}>
+                        <Button
+                          size="lg"
+                          rightIcon={<ArrowRight className="h-5 w-5" />}
+                        >
                           Go to Dashboard
                         </Button>
                       </Link>
                     ) : (
                       <Link to="/login">
-                        <Button size="lg" rightIcon={<ArrowRight className="h-5 w-5" />}>
+                        <Button
+                          size="lg"
+                          rightIcon={<ArrowRight className="h-5 w-5" />}
+                        >
                           Connect Wallet
                         </Button>
                       </Link>
@@ -134,7 +145,8 @@ const LandingPage: React.FC = () => {
               Everything you need for digital credentials
             </p>
             <p className="mt-4 max-w-2xl text-xl text-gray-500 lg:mx-auto">
-              From issuance to verification, our platform provides all the tools needed for secure credential management.
+              From issuance to verification, our platform provides all the tools
+              needed for secure credential management.
             </p>
           </div>
 
@@ -182,7 +194,8 @@ const LandingPage: React.FC = () => {
                   1. Institution Registration
                 </h3>
                 <p className="mt-2 text-base text-gray-500">
-                  Educational institutions register and get verified to issue credentials.
+                  Educational institutions register and get verified to issue
+                  credentials.
                 </p>
               </div>
 
@@ -194,7 +207,8 @@ const LandingPage: React.FC = () => {
                   2. Credential Issuance
                 </h3>
                 <p className="mt-2 text-base text-gray-500">
-                  Institutions issue digital credentials directly to students' wallets.
+                  Institutions issue digital credentials directly to students'
+                  wallets.
                 </p>
               </div>
 
@@ -206,7 +220,8 @@ const LandingPage: React.FC = () => {
                   3. Instant Verification
                 </h3>
                 <p className="mt-2 text-base text-gray-500">
-                  Anyone can verify credentials instantly using our verification tool.
+                  Anyone can verify credentials instantly using our verification
+                  tool.
                 </p>
               </div>
             </div>

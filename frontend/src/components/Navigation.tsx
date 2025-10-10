@@ -1,18 +1,18 @@
-import React, { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContext';
-import Button from './Button';
-import { 
-  User, 
-  Building2, 
-  Shield, 
-  Award, 
-  Search, 
-  Menu, 
+import React, { useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { useAuth } from "../contexts/AuthContext";
+import Button from "./Button";
+import {
+  User,
+  Building2,
+  Shield,
+  Award,
+  Search,
+  Menu,
   X,
   LogOut,
-  Settings
-} from 'lucide-react';
+  Settings,
+} from "lucide-react";
 
 const Navigation: React.FC = () => {
   const { user, logout } = useAuth();
@@ -23,50 +23,50 @@ const Navigation: React.FC = () => {
     try {
       await logout();
     } catch (error) {
-      console.error('Logout error:', error);
+      console.error("Logout error:", error);
     }
   };
 
   const navItems = [
     {
-      name: 'Dashboard',
-      href: '/dashboard',
+      name: "Dashboard",
+      href: "/dashboard",
       icon: User,
       show: !!user,
     },
     {
-      name: 'My Credentials',
-      href: '/credentials',
+      name: "My Credentials",
+      href: "/credentials",
       icon: Award,
-      show: !!user && user.userType === 'STUDENT',
+      show: !!user && user.userType === "STUDENT",
     },
     {
-      name: 'Issue Credentials',
-      href: '/issue',
+      name: "Issue Credentials",
+      href: "/issue",
       icon: Building2,
-      show: !!user && user.userType === 'ISSUER',
+      show: !!user && user.userType === "ISSUER",
     },
     {
-      name: 'Institution',
-      href: '/institution',
+      name: "Institution",
+      href: "/institution",
       icon: Building2,
-      show: !!user && user.userType === 'ISSUER',
+      show: !!user && user.userType === "ISSUER",
     },
     {
-      name: 'Admin',
-      href: '/admin',
+      name: "Admin",
+      href: "/admin",
       icon: Shield,
-      show: !!user && user.userType === 'ADMIN',
+      show: !!user && user.userType === "ADMIN",
     },
     {
-      name: 'Verify',
-      href: '/verify',
+      name: "Verify",
+      href: "/verify",
       icon: Search,
       show: true,
     },
   ];
 
-  const visibleNavItems = navItems.filter(item => item.show);
+  const visibleNavItems = navItems.filter((item) => item.show);
 
   return (
     <nav className="bg-white shadow-lg">
@@ -95,8 +95,8 @@ const Navigation: React.FC = () => {
                   to={item.href}
                   className={`flex items-center px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 ${
                     isActive
-                      ? 'text-primary-600 bg-primary-50'
-                      : 'text-gray-700 hover:text-primary-600 hover:bg-gray-50'
+                      ? "text-primary-600 bg-primary-50"
+                      : "text-gray-700 hover:text-primary-600 hover:bg-gray-50"
                   }`}
                 >
                   <Icon className="h-4 w-4 mr-2" />
@@ -114,14 +114,16 @@ const Navigation: React.FC = () => {
                   <div className="font-medium text-gray-900">
                     {user.profile?.firstName && user.profile?.lastName
                       ? `${user.profile.firstName} ${user.profile.lastName}`
-                      : `${user.walletAddress.slice(0, 6)}...${user.walletAddress.slice(-4)}`
-                    }
+                      : `${user.walletAddress.slice(
+                          0,
+                          6
+                        )}...${user.walletAddress.slice(-4)}`}
                   </div>
                   <div className="text-gray-500 capitalize">
                     {user.userType.toLowerCase()}
                   </div>
                 </div>
-                
+
                 <div className="flex items-center space-x-2">
                   <Link
                     to="/profile"
@@ -129,7 +131,7 @@ const Navigation: React.FC = () => {
                   >
                     <Settings className="h-5 w-5" />
                   </Link>
-                  
+
                   <Button
                     variant="ghost"
                     size="sm"
@@ -186,8 +188,8 @@ const Navigation: React.FC = () => {
                     onClick={() => setIsMobileMenuOpen(false)}
                     className={`flex items-center px-3 py-2 rounded-md text-base font-medium transition-colors duration-200 ${
                       isActive
-                        ? 'text-primary-600 bg-primary-50'
-                        : 'text-gray-700 hover:text-primary-600 hover:bg-gray-50'
+                        ? "text-primary-600 bg-primary-50"
+                        : "text-gray-700 hover:text-primary-600 hover:bg-gray-50"
                     }`}
                   >
                     <Icon className="h-5 w-5 mr-3" />
@@ -195,21 +197,23 @@ const Navigation: React.FC = () => {
                   </Link>
                 );
               })}
-              
+
               {user ? (
                 <div className="border-t border-gray-200 pt-4 mt-4">
                   <div className="px-3 py-2">
                     <div className="text-base font-medium text-gray-900">
                       {user.profile?.firstName && user.profile?.lastName
                         ? `${user.profile.firstName} ${user.profile.lastName}`
-                        : `${user.walletAddress.slice(0, 6)}...${user.walletAddress.slice(-4)}`
-                      }
+                        : `${user.walletAddress.slice(
+                            0,
+                            6
+                          )}...${user.walletAddress.slice(-4)}`}
                     </div>
                     <div className="text-sm text-gray-500 capitalize">
                       {user.userType.toLowerCase()}
                     </div>
                   </div>
-                  
+
                   <Link
                     to="/profile"
                     onClick={() => setIsMobileMenuOpen(false)}
@@ -218,7 +222,7 @@ const Navigation: React.FC = () => {
                     <Settings className="h-5 w-5 mr-3" />
                     Profile Settings
                   </Link>
-                  
+
                   <button
                     onClick={() => {
                       handleLogout();

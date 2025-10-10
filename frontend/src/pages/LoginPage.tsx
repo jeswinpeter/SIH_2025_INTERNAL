@@ -1,15 +1,15 @@
-import React, { useState, useEffect } from 'react';
-import { Navigate } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContext';
-import Button from '../components/Button';
-import LoadingSpinner from '../components/LoadingSpinner';
-import { 
-  Wallet, 
-  AlertCircle, 
+import React, { useState, useEffect } from "react";
+import { Navigate } from "react-router-dom";
+import { useAuth } from "../contexts/AuthContext";
+import Button from "../components/Button";
+import LoadingSpinner from "../components/LoadingSpinner";
+import {
+  Wallet,
+  AlertCircle,
   CheckCircle,
   ExternalLink,
-  RefreshCw
-} from 'lucide-react';
+  RefreshCw,
+} from "lucide-react";
 
 const LoginPage: React.FC = () => {
   const { user, wallet, login, connectWallet } = useAuth();
@@ -26,18 +26,18 @@ const LoginPage: React.FC = () => {
     try {
       await connectWallet();
     } catch (err: any) {
-      setError(err.message || 'Failed to connect wallet');
+      setError(err.message || "Failed to connect wallet");
     }
   };
 
   const handleLogin = async () => {
     setError(null);
     setIsLoggingIn(true);
-    
+
     try {
       await login();
     } catch (err: any) {
-      setError(err.message || 'Login failed');
+      setError(err.message || "Login failed");
     } finally {
       setIsLoggingIn(false);
     }
@@ -46,31 +46,31 @@ const LoginPage: React.FC = () => {
   const switchToPolygonAmoy = async () => {
     try {
       await window.ethereum?.request({
-        method: 'wallet_switchEthereumChain',
-        params: [{ chainId: '0x13882' }], // Polygon Amoy testnet
+        method: "wallet_switchEthereumChain",
+        params: [{ chainId: "0x13882" }], // Polygon Amoy testnet
       });
     } catch (error: any) {
       // If the chain is not added, add it
       if (error.code === 4902) {
         try {
           await window.ethereum?.request({
-            method: 'wallet_addEthereumChain',
+            method: "wallet_addEthereumChain",
             params: [
               {
-                chainId: '0x13882',
-                chainName: 'Polygon Amoy Testnet',
+                chainId: "0x13882",
+                chainName: "Polygon Amoy Testnet",
                 nativeCurrency: {
-                  name: 'MATIC',
-                  symbol: 'MATIC',
+                  name: "MATIC",
+                  symbol: "MATIC",
                   decimals: 18,
                 },
-                rpcUrls: ['https://rpc-amoy.polygon.technology'],
-                blockExplorerUrls: ['https://amoy.polygonscan.com/'],
+                rpcUrls: ["https://rpc-amoy.polygon.technology"],
+                blockExplorerUrls: ["https://amoy.polygonscan.com/"],
               },
             ],
           });
         } catch (addError) {
-          console.error('Failed to add network:', addError);
+          console.error("Failed to add network:", addError);
         }
       }
     }
@@ -103,9 +103,7 @@ const LoginPage: React.FC = () => {
                   <h3 className="text-sm font-medium text-red-800">
                     Connection Error
                   </h3>
-                  <div className="mt-2 text-sm text-red-700">
-                    {error}
-                  </div>
+                  <div className="mt-2 text-sm text-red-700">{error}</div>
                 </div>
               </div>
             </div>
@@ -144,9 +142,11 @@ const LoginPage: React.FC = () => {
             {/* Connection Status */}
             <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
               <div className="flex items-center">
-                <div className={`h-3 w-3 rounded-full mr-3 ${
-                  wallet.isConnected ? 'bg-green-500' : 'bg-gray-300'
-                }`} />
+                <div
+                  className={`h-3 w-3 rounded-full mr-3 ${
+                    wallet.isConnected ? "bg-green-500" : "bg-gray-300"
+                  }`}
+                />
                 <span className="text-sm font-medium text-gray-900">
                   Wallet Connection
                 </span>
@@ -164,9 +164,11 @@ const LoginPage: React.FC = () => {
             {wallet.isConnected && (
               <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
                 <div className="flex items-center">
-                  <div className={`h-3 w-3 rounded-full mr-3 ${
-                    wallet.isCorrectNetwork ? 'bg-green-500' : 'bg-yellow-500'
-                  }`} />
+                  <div
+                    className={`h-3 w-3 rounded-full mr-3 ${
+                      wallet.isCorrectNetwork ? "bg-green-500" : "bg-yellow-500"
+                    }`}
+                  />
                   <span className="text-sm font-medium text-gray-900">
                     Network
                   </span>
@@ -175,7 +177,9 @@ const LoginPage: React.FC = () => {
                   {wallet.isCorrectNetwork ? (
                     <span className="text-sm text-green-600">Polygon Amoy</span>
                   ) : (
-                    <span className="text-sm text-yellow-600">Wrong Network</span>
+                    <span className="text-sm text-yellow-600">
+                      Wrong Network
+                    </span>
                   )}
                 </div>
               </div>
@@ -219,9 +223,11 @@ const LoginPage: React.FC = () => {
                 onClick={handleLogin}
                 className="w-full"
                 isLoading={isLoggingIn}
-                leftIcon={!isLoggingIn ? <CheckCircle className="h-5 w-5" /> : undefined}
+                leftIcon={
+                  !isLoggingIn ? <CheckCircle className="h-5 w-5" /> : undefined
+                }
               >
-                {isLoggingIn ? 'Signing Message...' : 'Sign In with Wallet'}
+                {isLoggingIn ? "Signing Message..." : "Sign In with Wallet"}
               </Button>
             )}
           </div>
@@ -230,11 +236,11 @@ const LoginPage: React.FC = () => {
           <div className="mt-6">
             <div className="text-center">
               <p className="text-sm text-gray-500">
-                By connecting your wallet, you agree to our{' '}
+                By connecting your wallet, you agree to our{" "}
                 <a href="#" className="text-primary-600 hover:text-primary-500">
                   Terms of Service
-                </a>{' '}
-                and{' '}
+                </a>{" "}
+                and{" "}
                 <a href="#" className="text-primary-600 hover:text-primary-500">
                   Privacy Policy
                 </a>

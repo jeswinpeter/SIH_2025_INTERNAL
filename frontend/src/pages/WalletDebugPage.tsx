@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from "react";
 
 const WalletDebugPage: React.FC = () => {
   const [walletState, setWalletState] = useState({
@@ -13,30 +13,36 @@ const WalletDebugPage: React.FC = () => {
 
   const addLog = (message: string) => {
     const timestamp = new Date().toLocaleTimeString();
-    setLogs(prev => [...prev, `[${timestamp}] ${message}`]);
+    setLogs((prev) => [...prev, `[${timestamp}] ${message}`]);
     console.log(message);
   };
 
   useEffect(() => {
     const checkWallet = async () => {
-      addLog('🔍 Checking for MetaMask...');
-      
-      if (typeof window.ethereum !== 'undefined') {
-        addLog('✅ MetaMask detected');
-        setWalletState(prev => ({ ...prev, hasMetaMask: true }));
+      addLog("🔍 Checking for MetaMask...");
+
+      if (typeof window.ethereum !== "undefined") {
+        addLog("✅ MetaMask detected");
+        setWalletState((prev) => ({ ...prev, hasMetaMask: true }));
 
         try {
           // Check if already connected
-          addLog('🔗 Checking existing connections...');
-          const accounts = await window.ethereum.request({ method: 'eth_accounts' });
+          addLog("🔗 Checking existing connections...");
+          const accounts = await window.ethereum.request({
+            method: "eth_accounts",
+          });
           addLog(`📋 Found ${accounts.length} connected accounts`);
 
           if (accounts.length > 0) {
             addLog(`🔗 Connected to: ${accounts[0]}`);
-            const chainId = await window.ethereum.request({ method: 'eth_chainId' });
-            addLog(`🌐 Chain ID: ${chainId} (decimal: ${parseInt(chainId, 16)})`);
-            
-            setWalletState(prev => ({
+            const chainId = await window.ethereum.request({
+              method: "eth_chainId",
+            });
+            addLog(
+              `🌐 Chain ID: ${chainId} (decimal: ${parseInt(chainId, 16)})`
+            );
+
+            setWalletState((prev) => ({
               ...prev,
               isConnected: true,
               accounts,
@@ -45,11 +51,11 @@ const WalletDebugPage: React.FC = () => {
           }
         } catch (error: any) {
           addLog(`❌ Error checking wallet: ${error.message}`);
-          setWalletState(prev => ({ ...prev, error: error.message }));
+          setWalletState((prev) => ({ ...prev, error: error.message }));
         }
       } else {
-        addLog('❌ MetaMask not detected');
-        setWalletState(prev => ({ ...prev, hasMetaMask: false }));
+        addLog("❌ MetaMask not detected");
+        setWalletState((prev) => ({ ...prev, hasMetaMask: false }));
       }
     };
 
@@ -57,41 +63,40 @@ const WalletDebugPage: React.FC = () => {
   }, []);
 
   const connectWallet = async () => {
-    addLog('🚀 Attempting to connect wallet...');
-    
+    addLog("🚀 Attempting to connect wallet...");
+
     try {
       if (!window.ethereum) {
-        throw new Error('MetaMask not installed');
+        throw new Error("MetaMask not installed");
       }
 
-      addLog('📝 Requesting account access...');
+      addLog("📝 Requesting account access...");
       const accounts = await window.ethereum.request({
-        method: 'eth_requestAccounts',
+        method: "eth_requestAccounts",
       });
 
       addLog(`✅ Connected! Accounts: ${accounts.length}`);
       addLog(`📍 Active account: ${accounts[0]}`);
 
-      const chainId = await window.ethereum.request({ method: 'eth_chainId' });
+      const chainId = await window.ethereum.request({ method: "eth_chainId" });
       addLog(`🌐 Network: ${chainId} (${parseInt(chainId, 16)})`);
 
-      setWalletState(prev => ({
+      setWalletState((prev) => ({
         ...prev,
         isConnected: true,
         accounts,
         chainId: parseInt(chainId, 16),
         error: null,
       }));
-
     } catch (error: any) {
       addLog(`❌ Connection failed: ${error.message}`);
-      setWalletState(prev => ({ ...prev, error: error.message }));
+      setWalletState((prev) => ({ ...prev, error: error.message }));
     }
   };
 
   const testBackendConnection = async () => {
     if (walletState.accounts.length === 0) {
-      addLog('❌ No wallet connected');
+      addLog("❌ No wallet connected");
       return;
     }
 
@@ -99,99 +104,107 @@ const WalletDebugPage: React.FC = () => {
     addLog(`🔍 Testing backend with account: ${account}`);
 
     try {
-      addLog('📡 Requesting nonce from backend...');
-      const response = await fetch(`http://localhost:5001/api/auth/nonce/${account}`);
-      
+      addLog("📡 Requesting nonce from backend...");
+      const response = await fetch(
+        `http://localhost:5001/api/auth/nonce/${account}`
+      );
+
       addLog(`📊 Response status: ${response.status} ${response.statusText}`);
-      
+
       if (!response.ok) {
         const errorText = await response.text();
         addLog(`❌ Response body: ${errorText}`);
-        throw new Error(`HTTP ${response.status}: ${response.statusText}\nBody: ${errorText}`);
+        throw new Error(
+          `HTTP ${response.status}: ${response.statusText}\nBody: ${errorText}`
+        );
       }
 
       const data = await response.json();
-      addLog('✅ Backend response received');
+      addLog("✅ Backend response received");
       addLog(`� Response data: ${JSON.stringify(data, null, 2)}`);
-      addLog(`�📜 Message to sign: ${data.data?.message?.substring(0, 100)}...`);
+      addLog(
+        `�📜 Message to sign: ${data.data?.message?.substring(0, 100)}...`
+      );
 
       // Test signing
-      addLog('✍️ Attempting to sign message...');
+      addLog("✍️ Attempting to sign message...");
       if (!window.ethereum) {
-        throw new Error('MetaMask not available');
+        throw new Error("MetaMask not available");
       }
-      
+
       const signature = await window.ethereum.request({
-        method: 'personal_sign',
+        method: "personal_sign",
         params: [data.data.message, account],
       });
 
-      addLog('✅ Message signed successfully');
+      addLog("✅ Message signed successfully");
       addLog(`🔐 Signature: ${signature.substring(0, 20)}...`);
 
       // Test login
-      addLog('🔐 Testing login with backend...');
-      const loginResponse = await fetch('http://localhost:5001/api/auth/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          walletAddress: account,
-          signature: signature,
-          message: data.data.message,
-        }),
-      });
+      addLog("🔐 Testing login with backend...");
+      const loginResponse = await fetch(
+        "http://localhost:5001/api/auth/login",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            walletAddress: account,
+            signature: signature,
+            message: data.data.message,
+          }),
+        }
+      );
 
       if (loginResponse.ok) {
         const loginData = await loginResponse.json();
-        addLog('🎉 Login successful!');
+        addLog("🎉 Login successful!");
         addLog(`👤 User type: ${loginData.data?.user?.userType}`);
       } else {
         const errorData = await loginResponse.json();
         addLog(`❌ Login failed: ${errorData.message}`);
       }
-
     } catch (error: any) {
       addLog(`❌ Backend test failed: ${error.message}`);
     }
   };
 
   const switchToPolygonAmoy = async () => {
-    addLog('🔄 Switching to Polygon Amoy testnet...');
-    
+    addLog("🔄 Switching to Polygon Amoy testnet...");
+
     if (!window.ethereum) {
-      addLog('❌ MetaMask not available');
+      addLog("❌ MetaMask not available");
       return;
     }
-    
+
     try {
       await window.ethereum.request({
-        method: 'wallet_switchEthereumChain',
-        params: [{ chainId: '0x13882' }], // Polygon Amoy
+        method: "wallet_switchEthereumChain",
+        params: [{ chainId: "0x13882" }], // Polygon Amoy
       });
-      addLog('✅ Switched to Polygon Amoy');
+      addLog("✅ Switched to Polygon Amoy");
     } catch (error: any) {
       if (error.code === 4902) {
-        addLog('➕ Network not found, adding Polygon Amoy...');
+        addLog("➕ Network not found, adding Polygon Amoy...");
         try {
           await window.ethereum.request({
-            method: 'wallet_addEthereumChain',
+            method: "wallet_addEthereumChain",
             params: [
               {
-                chainId: '0x13882',
-                chainName: 'Polygon Amoy Testnet',
+                chainId: "0x13882",
+                chainName: "Polygon Amoy Testnet",
                 nativeCurrency: {
-                  name: 'MATIC',
-                  symbol: 'MATIC',
+                  name: "MATIC",
+                  symbol: "MATIC",
                   decimals: 18,
                 },
-                rpcUrls: ['https://rpc-amoy.polygon.technology'],
-                blockExplorerUrls: ['https://amoy.polygonscan.com/'],
+                rpcUrls: ["https://rpc-amoy.polygon.technology"],
+                blockExplorerUrls: ["https://amoy.polygonscan.com/"],
               },
             ],
           });
-          addLog('✅ Network added and switched');
+          addLog("✅ Network added and switched");
         } catch (addError: any) {
           addLog(`❌ Failed to add network: ${addError.message}`);
         }
@@ -218,27 +231,35 @@ const WalletDebugPage: React.FC = () => {
           <div className="grid grid-cols-2 gap-4">
             <div>
               <div className="text-sm text-gray-600">MetaMask Detected</div>
-              <div className={`font-medium ${walletState.hasMetaMask ? 'text-green-600' : 'text-red-600'}`}>
-                {walletState.hasMetaMask ? '✅ Yes' : '❌ No'}
+              <div
+                className={`font-medium ${
+                  walletState.hasMetaMask ? "text-green-600" : "text-red-600"
+                }`}
+              >
+                {walletState.hasMetaMask ? "✅ Yes" : "❌ No"}
               </div>
             </div>
             <div>
               <div className="text-sm text-gray-600">Connected</div>
-              <div className={`font-medium ${walletState.isConnected ? 'text-green-600' : 'text-red-600'}`}>
-                {walletState.isConnected ? '✅ Yes' : '❌ No'}
+              <div
+                className={`font-medium ${
+                  walletState.isConnected ? "text-green-600" : "text-red-600"
+                }`}
+              >
+                {walletState.isConnected ? "✅ Yes" : "❌ No"}
               </div>
             </div>
             <div>
               <div className="text-sm text-gray-600">Active Account</div>
               <div className="font-mono text-sm">
-                {walletState.accounts[0] || 'None'}
+                {walletState.accounts[0] || "None"}
               </div>
             </div>
             <div>
               <div className="text-sm text-gray-600">Chain ID</div>
               <div className="font-medium">
-                {walletState.chainId || 'Unknown'}
-                {walletState.chainId === 80002 && ' (Polygon Amoy) ✅'}
+                {walletState.chainId || "Unknown"}
+                {walletState.chainId === 80002 && " (Polygon Amoy) ✅"}
               </div>
             </div>
           </div>
@@ -260,7 +281,7 @@ const WalletDebugPage: React.FC = () => {
             >
               Connect Wallet
             </button>
-            
+
             <button
               onClick={switchToPolygonAmoy}
               disabled={!walletState.isConnected}
@@ -268,7 +289,7 @@ const WalletDebugPage: React.FC = () => {
             >
               Switch to Polygon Amoy
             </button>
-            
+
             <button
               onClick={testBackendConnection}
               disabled={!walletState.isConnected}

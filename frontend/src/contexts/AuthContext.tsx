@@ -1,6 +1,12 @@
-import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
-import { User, WalletState } from '../types';
-import authService from '../services/auth.service';
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  ReactNode,
+} from "react";
+import { User, WalletState } from "../types";
+import authService from "../services/auth.service";
 
 interface AuthContextType {
   user: User | null;
@@ -17,7 +23,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider');
+    throw new Error("useAuth must be used within an AuthProvider");
   }
   return context;
 };
@@ -45,7 +51,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           setUser(userData);
         }
       } catch (error) {
-        console.error('Auth check error:', error);
+        console.error("Auth check error:", error);
         authService.logout();
       } finally {
         setIsLoading(false);
@@ -60,9 +66,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     const checkWallet = async () => {
       if (window.ethereum) {
         try {
-          const accounts = await window.ethereum.request({ method: 'eth_accounts' });
-          const chainId = await window.ethereum.request({ method: 'eth_chainId' });
-          
+          const accounts = await window.ethereum.request({
+            method: "eth_accounts",
+          });
+          const chainId = await window.ethereum.request({
+            method: "eth_chainId",
+          });
+
           setWallet({
             isConnected: accounts.length > 0,
             address: accounts[0] || null,
@@ -70,7 +80,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
             isCorrectNetwork: parseInt(chainId, 16) === 80002, // Polygon Amoy testnet
           });
         } catch (error) {
-          console.error('Wallet check error:', error);
+          console.error("Wallet check error:", error);
         }
       }
     };
@@ -80,7 +90,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     // Listen for account changes
     if (window.ethereum) {
       const handleAccountsChanged = (accounts: string[]) => {
-        setWallet(prev => ({
+        setWallet((prev) => ({
           ...prev,
           isConnected: accounts.length > 0,
           address: accounts[0] || null,
@@ -93,19 +103,22 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       };
 
       const handleChainChanged = (chainId: string) => {
-        setWallet(prev => ({
+        setWallet((prev) => ({
           ...prev,
           chainId: parseInt(chainId, 16),
           isCorrectNetwork: parseInt(chainId, 16) === 80002,
         }));
       };
 
-      window.ethereum.on('accountsChanged', handleAccountsChanged);
-      window.ethereum.on('chainChanged', handleChainChanged);
+      window.ethereum.on("accountsChanged", handleAccountsChanged);
+      window.ethereum.on("chainChanged", handleChainChanged);
 
       return () => {
-        window.ethereum?.removeListener('accountsChanged', handleAccountsChanged);
-        window.ethereum?.removeListener('chainChanged', handleChainChanged);
+        window.ethereum?.removeListener(
+          "accountsChanged",
+          handleAccountsChanged
+        );
+        window.ethereum?.removeListener("chainChanged", handleChainChanged);
       };
     }
   }, []);
@@ -113,14 +126,14 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const connectWallet = async () => {
     try {
       if (!window.ethereum) {
-        throw new Error('MetaMask is not installed');
+        throw new Error("MetaMask is not installed");
       }
 
       const accounts = await window.ethereum.request({
-        method: 'eth_requestAccounts',
+        method: "eth_requestAccounts",
       });
 
-      const chainId = await window.ethereum.request({ method: 'eth_chainId' });
+      const chainId = await window.ethereum.request({ method: "eth_chainId" });
 
       setWallet({
         isConnected: accounts.length > 0,
@@ -129,7 +142,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         isCorrectNetwork: parseInt(chainId, 16) === 80002,
       });
     } catch (error) {
-      console.error('Connect wallet error:', error);
+      console.error("Connect wallet error:", error);
       throw error;
     }
   };
@@ -140,7 +153,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       const userData = await authService.loginWithMetaMask();
       setUser(userData);
     } catch (error) {
-      console.error('Login error:', error);
+      console.error("Login error:", error);
       throw error;
     } finally {
       setIsLoading(false);
@@ -152,7 +165,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       await authService.logout();
       setUser(null);
     } catch (error) {
-      console.error('Logout error:', error);
+      console.error("Logout error:", error);
     }
   };
 
