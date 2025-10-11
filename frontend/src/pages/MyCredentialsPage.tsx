@@ -462,7 +462,11 @@ const MyCredentialsPage: React.FC = () => {
                             {selectedCredential.blockchainTxHash}
                           </code>
                           <button
-                            onClick={() => navigator.clipboard.writeText(selectedCredential.blockchainTxHash || '')}
+                            onClick={() =>
+                              navigator.clipboard.writeText(
+                                selectedCredential.blockchainTxHash || ""
+                              )
+                            }
                             className="ml-2 text-xs text-blue-600 hover:text-blue-800 underline"
                             title="Copy for verification"
                           >
@@ -476,7 +480,11 @@ const MyCredentialsPage: React.FC = () => {
                             {selectedCredential.id}
                           </code>
                           <button
-                            onClick={() => navigator.clipboard.writeText(selectedCredential.id || '')}
+                            onClick={() =>
+                              navigator.clipboard.writeText(
+                                selectedCredential.id || ""
+                              )
+                            }
                             className="ml-2 text-xs text-blue-600 hover:text-blue-800 underline"
                             title="Copy for verification"
                           >
@@ -500,11 +508,17 @@ const MyCredentialsPage: React.FC = () => {
                   <Download className="w-4 h-4 mr-2" />
                   Download Credential
                 </Button>
-                <Button 
-                  variant="secondary" 
+                <Button
+                  variant="secondary"
                   onClick={() => {
                     // Navigate to verify page with pre-filled hash
-                    window.open(`/verify?hash=${selectedCredential.blockchainTxHash || selectedCredential.id}`, '_blank');
+                    window.open(
+                      `/verify?hash=${
+                        selectedCredential.blockchainTxHash ||
+                        selectedCredential.id
+                      }`,
+                      "_blank"
+                    );
                   }}
                 >
                   <Shield className="w-4 h-4 mr-2" />

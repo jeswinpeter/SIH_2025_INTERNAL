@@ -42,20 +42,20 @@ const InstitutionDashboard: React.FC = () => {
   const [showStudentForm, setShowStudentForm] = useState(false);
   const [issuingCredential, setIssuingCredential] = useState(false);
   const [studentFormData, setStudentFormData] = useState({
-    studentName: '',
-    walletAddress: '',
-    course: '',
-    grade: '',
-    gpa: '',
-    credits: '',
-    skills: '',
-    description: ''
+    studentName: "",
+    walletAddress: "",
+    course: "",
+    grade: "",
+    gpa: "",
+    credits: "",
+    skills: "",
+    description: "",
   });
 
   useEffect(() => {
     loadDashboardData();
     // Check if we're in testing mode
-    setIsTestingMode(localStorage.getItem('testing_mode') === 'true');
+    setIsTestingMode(localStorage.getItem("testing_mode") === "true");
   }, []);
 
   const loadDashboardData = async () => {
@@ -120,15 +120,21 @@ const InstitutionDashboard: React.FC = () => {
 
   // Testing mode functions
   const handleStudentFormChange = (field: string, value: string) => {
-    setStudentFormData(prev => ({
+    setStudentFormData((prev) => ({
       ...prev,
-      [field]: value
+      [field]: value,
     }));
   };
 
   const generateSampleCredential = async () => {
-    if (!studentFormData.studentName || !studentFormData.walletAddress || !studentFormData.course) {
-      toast.error('Please fill in the required fields (Student Name, Wallet Address, Course)');
+    if (
+      !studentFormData.studentName ||
+      !studentFormData.walletAddress ||
+      !studentFormData.course
+    ) {
+      toast.error(
+        "Please fill in the required fields (Student Name, Wallet Address, Course)"
+      );
       return;
     }
 
@@ -141,44 +147,55 @@ const InstitutionDashboard: React.FC = () => {
           course: studentFormData.course,
           institution: institution?.name || "Sample University",
           studentName: studentFormData.studentName,
-          completionDate: new Date().toISOString().split('T')[0],
+          completionDate: new Date().toISOString().split("T")[0],
           certificateId: `CERT-${Date.now()}`,
           grade: studentFormData.grade || "A",
           gpa: parseFloat(studentFormData.gpa) || 4.0,
           credits: parseInt(studentFormData.credits) || 3,
-          skills: studentFormData.skills ? studentFormData.skills.split(',').map(s => s.trim()) : [],
-          description: studentFormData.description || `Certificate for completion of ${studentFormData.course}`,
+          skills: studentFormData.skills
+            ? studentFormData.skills.split(",").map((s) => s.trim())
+            : [],
+          description:
+            studentFormData.description ||
+            `Certificate for completion of ${studentFormData.course}`,
           courseDescription: `Course completion certificate for ${studentFormData.course}`,
           instructorName: "Test Instructor",
-          credentialType: "Course Certificate"
-        }
+          credentialType: "Course Certificate",
+        },
       };
 
       // Store in localStorage for testing (simulating blockchain storage)
-      const existingCredentials = JSON.parse(localStorage.getItem('test_credentials') || '[]');
+      const existingCredentials = JSON.parse(
+        localStorage.getItem("test_credentials") || "[]"
+      );
       existingCredentials.push(credentialData);
-      localStorage.setItem('test_credentials', JSON.stringify(existingCredentials));
+      localStorage.setItem(
+        "test_credentials",
+        JSON.stringify(existingCredentials)
+      );
 
-      toast.success(`Credential generated successfully for ${studentFormData.studentName}!`);
-      
+      toast.success(
+        `Credential generated successfully for ${studentFormData.studentName}!`
+      );
+
       // Reset form
       setStudentFormData({
-        studentName: '',
-        walletAddress: '',
-        course: '',
-        grade: '',
-        gpa: '',
-        credits: '',
-        skills: '',
-        description: ''
+        studentName: "",
+        walletAddress: "",
+        course: "",
+        grade: "",
+        gpa: "",
+        credits: "",
+        skills: "",
+        description: "",
       });
       setShowStudentForm(false);
 
       // Refresh analytics to show updated numbers
       loadDashboardData();
     } catch (error) {
-      console.error('Error generating credential:', error);
-      toast.error('Failed to generate credential');
+      console.error("Error generating credential:", error);
+      toast.error("Failed to generate credential");
     } finally {
       setIssuingCredential(false);
     }
@@ -405,7 +422,8 @@ const InstitutionDashboard: React.FC = () => {
                     Testing Mode - Generate Sample Credentials
                   </h3>
                   <p className="text-sm text-purple-700">
-                    Enter student data to generate sample credentials for testing
+                    Enter student data to generate sample credentials for
+                    testing
                   </p>
                 </div>
               </div>
@@ -414,7 +432,7 @@ const InstitutionDashboard: React.FC = () => {
                 className="inline-flex items-center px-4 py-2 border border-purple-300 rounded-md shadow-sm text-sm font-medium text-purple-700 bg-white hover:bg-purple-50"
               >
                 <UserPlus className="h-4 w-4 mr-2" />
-                {showStudentForm ? 'Hide Form' : 'Add Student'}
+                {showStudentForm ? "Hide Form" : "Add Student"}
               </button>
             </div>
 
@@ -428,7 +446,9 @@ const InstitutionDashboard: React.FC = () => {
                     <input
                       type="text"
                       value={studentFormData.studentName}
-                      onChange={(e) => handleStudentFormChange('studentName', e.target.value)}
+                      onChange={(e) =>
+                        handleStudentFormChange("studentName", e.target.value)
+                      }
                       placeholder="e.g., John Doe"
                       className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                     />
@@ -441,7 +461,9 @@ const InstitutionDashboard: React.FC = () => {
                     <input
                       type="text"
                       value={studentFormData.walletAddress}
-                      onChange={(e) => handleStudentFormChange('walletAddress', e.target.value)}
+                      onChange={(e) =>
+                        handleStudentFormChange("walletAddress", e.target.value)
+                      }
                       placeholder="0x..."
                       className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                     />
@@ -454,7 +476,9 @@ const InstitutionDashboard: React.FC = () => {
                     <input
                       type="text"
                       value={studentFormData.course}
-                      onChange={(e) => handleStudentFormChange('course', e.target.value)}
+                      onChange={(e) =>
+                        handleStudentFormChange("course", e.target.value)
+                      }
                       placeholder="e.g., Web3 Development Bootcamp"
                       className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                     />
@@ -466,7 +490,9 @@ const InstitutionDashboard: React.FC = () => {
                     </label>
                     <select
                       value={studentFormData.grade}
-                      onChange={(e) => handleStudentFormChange('grade', e.target.value)}
+                      onChange={(e) =>
+                        handleStudentFormChange("grade", e.target.value)
+                      }
                       className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                     >
                       <option value="">Select Grade</option>
@@ -492,7 +518,9 @@ const InstitutionDashboard: React.FC = () => {
                       min="0"
                       max="4"
                       value={studentFormData.gpa}
-                      onChange={(e) => handleStudentFormChange('gpa', e.target.value)}
+                      onChange={(e) =>
+                        handleStudentFormChange("gpa", e.target.value)
+                      }
                       placeholder="e.g., 3.8"
                       className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                     />
@@ -506,7 +534,9 @@ const InstitutionDashboard: React.FC = () => {
                       type="number"
                       min="1"
                       value={studentFormData.credits}
-                      onChange={(e) => handleStudentFormChange('credits', e.target.value)}
+                      onChange={(e) =>
+                        handleStudentFormChange("credits", e.target.value)
+                      }
                       placeholder="e.g., 3"
                       className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                     />
@@ -519,7 +549,9 @@ const InstitutionDashboard: React.FC = () => {
                     <input
                       type="text"
                       value={studentFormData.skills}
-                      onChange={(e) => handleStudentFormChange('skills', e.target.value)}
+                      onChange={(e) =>
+                        handleStudentFormChange("skills", e.target.value)
+                      }
                       placeholder="e.g., React, Blockchain, Solidity"
                       className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                     />
@@ -531,7 +563,9 @@ const InstitutionDashboard: React.FC = () => {
                     </label>
                     <textarea
                       value={studentFormData.description}
-                      onChange={(e) => handleStudentFormChange('description', e.target.value)}
+                      onChange={(e) =>
+                        handleStudentFormChange("description", e.target.value)
+                      }
                       placeholder="Brief description of the course and achievements..."
                       rows={3}
                       className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"

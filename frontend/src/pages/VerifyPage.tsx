@@ -29,7 +29,7 @@ const VerifyPage: React.FC = () => {
 
   // Check for pre-filled hash from URL parameters
   useEffect(() => {
-    const hashParam = searchParams.get('hash');
+    const hashParam = searchParams.get("hash");
     if (hashParam) {
       setCredentialHash(hashParam);
     }
