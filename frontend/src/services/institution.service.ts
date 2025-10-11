@@ -154,6 +154,111 @@ class InstitutionService {
       throw error;
     }
   }
+
+  // Issue a new credential
+  async issueCredential(credentialData: {
+    holderAddress: string;
+    metadata: any;
+  }): Promise<any> {
+    try {
+      const response: any = await apiService.post('/credentials/issue', credentialData);
+      
+      if (!response.success) {
+        throw new Error(response.message || 'Failed to issue credential');
+      }
+      
+      return response.data;
+    } catch (error) {
+      console.error('Issue credential error:', error);
+      throw error;
+    }
+  }
+
+  // Register institution with verification
+  async registerInstitutionWithVerification(data: {
+    name: string;
+    email: string;
+    contactPerson: string;
+    website?: string;
+    description?: string;
+    address?: string;
+    logo?: string;
+    accreditationBody: string;
+    accreditationNumber: string;
+    registrationNumber: string;
+    taxId?: string;
+  }): Promise<any> {
+    try {
+      const response: any = await apiService.post('/institutions/register-with-verification', data);
+      
+      if (!response.success) {
+        throw new Error(response.message || 'Failed to register institution');
+      }
+      
+      return response.data.institution;
+    } catch (error) {
+      console.error('Register institution with verification error:', error);
+      throw error;
+    }
+  }
+
+  // Upload verification documents
+  async uploadVerificationDocuments(institutionId: string, documents: Array<{
+    type: string;
+    name: string;
+    file: File;
+  }>): Promise<any> {
+    try {
+      const formData = new FormData();
+      
+      documents.forEach((doc, index) => {
+        formData.append(`documents[${index}][type]`, doc.type);
+        formData.append(`documents[${index}][name]`, doc.name);
+        formData.append(`documents[${index}][file]`, doc.file);
+      });
+
+      const response = await fetch(`${process.env.REACT_APP_API_URL}/institutions/${institutionId}/upload-documents`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('accessToken')}`,
+        },
+        body: formData,
+      });
+
+      const data = await response.json();
+      
+      if (!data.success) {
+        throw new Error(data.message || 'Failed to upload documents');
+      }
+      
+      return data;
+    } catch (error) {
+      console.error('Upload verification documents error:', error);
+      throw error;
+    }
+  }
+
+  // Get verification status
+  async getVerificationStatus(): Promise<{
+    status: string;
+    documents: any[];
+    submittedAt?: string;
+    reviewedAt?: string;
+    notes?: string;
+  }> {
+    try {
+      const response: any = await apiService.get('/institutions/verification-status');
+      
+      if (!response.success) {
+        throw new Error(response.message || 'Failed to get verification status');
+      }
+      
+      return response.data;
+    } catch (error) {
+      console.error('Get verification status error:', error);
+      throw error;
+    }
+  }
 }
 
 const institutionService = new InstitutionService();

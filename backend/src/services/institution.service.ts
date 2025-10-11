@@ -363,6 +363,59 @@ export class InstitutionService {
   }
 
   /**
+   * Create institution with verification data
+   */
+  async createInstitutionWithVerification(data: InstitutionCreateData & {
+    accreditationBody?: string;
+    accreditationNumber?: string;
+    registrationNumber?: string;
+    taxId?: string;
+    verificationStatus?: string;
+  }): Promise<Institution> {
+    try {
+      // First, ensure the user exists and update their type to ISSUER
+      const user = await this.prisma.user.upsert({
+        where: { walletAddress: data.walletAddress },
+        create: {
+          walletAddress: data.walletAddress,
+          email: data.email,
+          userType: 'ISSUER'
+        },
+        update: {
+          userType: 'ISSUER',
+          email: data.email
+        }
+      });
+
+      // Create institution with verification fields
+      const institution = await this.prisma.institution.create({
+        data: {
+          userId: user.id,
+          name: data.name,
+          email: data.email,
+          website: data.website,
+          description: data.description,
+          address: data.address,
+          contactPerson: data.contactPerson,
+          isAuthorized: data.isAuthorized || false,
+          // Add verification fields if Prisma schema supports them
+          // Note: These fields need to be added to the Prisma schema
+          ...(data.accreditationBody && { accreditationBody: data.accreditationBody }),
+          ...(data.accreditationNumber && { accreditationNumber: data.accreditationNumber }),
+          ...(data.registrationNumber && { registrationNumber: data.registrationNumber }),
+          ...(data.taxId && { taxId: data.taxId }),
+          ...(data.verificationStatus && { verificationStatus: data.verificationStatus }),
+        }
+      });
+
+      return this.mapToInstitution(institution, user.walletAddress);
+    } catch (error) {
+      logger.error('Error creating institution with verification:', error);
+      throw error;
+    }
+  }
+
+  /**
    * Cleanup method
    */
   async disconnect() {

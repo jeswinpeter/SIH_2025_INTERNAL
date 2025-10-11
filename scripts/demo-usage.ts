@@ -3,17 +3,21 @@ import { ethers } from "hardhat";
 // Your deployed contract address on Amoy testnet
 const CONTRACT_ADDRESS = "0xA1B7563567dF04ee5AE830ed9e3892d274a3EbA8";
 
+import hre from "hardhat";
+
 async function demonstrateUsage() {
-  console.log("🎯 CredentialRegistry Usage Demonstration");
-  console.log("==========================================");
-  
-  // Get the contract with proper typing
-  const CredentialRegistry = await ethers.getContractFactory("CredentialRegistry");
+  console.log("🚀 Starting Credential Registry Demonstration...\n");
+
+  try {
+    // 1. Deploy the contract (or connect to existing)
+    console.log("📦 Deploying CredentialRegistry contract...");
+    
+    const CredentialRegistry = await hre.ethers.getContractFactory("CredentialRegistry");
   const deployedContract = CredentialRegistry.attach(CONTRACT_ADDRESS);
   const contract = deployedContract as any; // Type assertion for demo purposes
   
   // Get signers (we'll use your account for all roles in this demo)
-  const [admin] = await ethers.getSigners();
+  const [admin] = await hre.ethers.getSigners();
   const issuer = admin; // Using same account as issuer for demo
   const holder = admin; // Using same account as holder for demo
   

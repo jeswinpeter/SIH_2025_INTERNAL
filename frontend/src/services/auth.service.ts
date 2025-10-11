@@ -145,8 +145,29 @@ class AuthService {
   }
 
   // Check if user is authenticated
+  // Check if token is authenticated and valid
   isAuthenticated(): boolean {
-    return !!apiService.getAuthToken();
+    const token = apiService.getAuthToken();
+    if (!token) {
+      return false;
+    }
+
+    try {
+      // Decode and check token validity (24 hour expiry)
+      const decoded = JSON.parse(Buffer.from(token, 'base64').toString());
+      const tokenAge = Date.now() - decoded.timestamp;
+      const isValid = tokenAge < 24 * 60 * 60 * 1000; // 24 hours
+      
+      if (!isValid) {
+        apiService.removeAuthToken();
+        return false;
+      }
+      
+      return true;
+    } catch (error) {
+      apiService.removeAuthToken();
+      return false;
+    }
   }
 }
 

@@ -1,4 +1,5 @@
-import { ethers } from "hardhat";
+import { ethers } from "ethers";
+import hre from "hardhat";
 import dotenv from "dotenv";
 
 // Load environment variables

@@ -28,6 +28,7 @@ model User {
   issued      Credential[] @relation("CredentialIssuer")
   verifications Verification[]
   activityLogs  ActivityLog[]
+  verifiedDocuments InstitutionVerificationDocument[]
 
   @@map("users")
 }
@@ -68,13 +69,52 @@ model Institution {
   authorizationRequestedAt DateTime? @map("authorization_requested_at")
   authorizedAt             DateTime? @map("authorized_at")
   adminNotes               String?   @map("admin_notes")
+  
+  // Verification fields
+  verificationStatus       String    @default("unverified") @map("verification_status") // unverified, pending, documents_submitted, under_review, approved, rejected
+  verificationLevel        String    @default("basic") @map("verification_level") // basic, enhanced, premium
+  accreditationBody        String?   @map("accreditation_body")
+  accreditationNumber      String?   @map("accreditation_number")
+  registrationNumber       String?   @map("registration_number")
+  taxId                    String?   @map("tax_id")
+  verificationNotes        String?   @map("verification_notes")
+  submittedForVerificationAt DateTime? @map("submitted_for_verification_at")
+  rejectionCount           Int       @default(0) @map("rejection_count")
+  lastRejectionAt          DateTime? @map("last_rejection_at")
+  verificationExpiresAt    DateTime? @map("verification_expires_at")
+  
   createdAt                DateTime  @default(now()) @map("created_at")
   updatedAt                DateTime  @updatedAt @map("updated_at")
 
   // Relations
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user                     User                              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  verificationDocuments    InstitutionVerificationDocument[]
 
   @@map("institutions")
+}
+
+// Institution verification documents
+model InstitutionVerificationDocument {
+  id                  String    @id @default(uuid())
+  institutionId       String    @map("institution_id")
+  documentType        String    @map("document_type") // accreditation, license, registration, tax_exempt, other
+  documentName        String    @map("document_name")
+  documentUrl         String    @map("document_url")
+  fileSize            Int?      @map("file_size")
+  mimeType            String?   @map("mime_type")
+  verificationStatus  String    @default("pending") @map("verification_status") // pending, approved, rejected
+  verifiedBy          String?   @map("verified_by")
+  verifiedAt          DateTime? @map("verified_at")
+  rejectionReason     String?   @map("rejection_reason")
+  uploadedAt          DateTime  @default(now()) @map("uploaded_at")
+  createdAt           DateTime  @default(now()) @map("created_at")
+  updatedAt           DateTime  @updatedAt @map("updated_at")
+
+  // Relations
+  institution         Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  verifier            User?       @relation(fields: [verifiedBy], references: [id])
+
+  @@map("institution_verification_documents")
 }
 
 // Credentials table for off-chain metadata storage

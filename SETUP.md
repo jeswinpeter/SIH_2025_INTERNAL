@@ -1,53 +1,358 @@
-# SkillMaash DApp - Project Setup Guide
+# 🔧 BlockMaash DApp - Complete Setup Guide
 
-## 📋 Prerequisites
+## 📋 **Prerequisites**
 
-- **Node.js**: >= 18.0.0
-- **npm**: >= 8.0.0
-- **MetaMask**: Browser extension
-- **Git**: For cloning the repository
+Ensure you have the following installed:
 
-## 🚀 Quick Setup
+- **Node.js**: >= 18.0.0 ([Download](https://nodejs.org/))
+- **npm**: >= 8.0.0 (comes with Node.js)
+- **Git**: For version control ([Download](https://git-scm.com/))
+- **MetaMask**: Browser extension ([Install](https://metamask.io/))
 
-### 1. Clone Repository
+### **Verify Installation**
 
 ```bash
-git clone https://github.com/VasudevNairP/BlockMaash_dapp.git
-cd BlockMaash_dapp
+node --version    # Should be 18+
+npm --version     # Should be 8+
+git --version     # Any recent version
 ```
 
-### 2. Backend Setup
+## 🚀 **Quick Start (5 minutes)**
+
+### **1. Clone and Setup**
+
+```bash
+# Clone the repository
+git clone https://github.com/VasudevNairP/BlockMaash_dapp.git
+cd BlockMaash_dapp
+
+# Install root dependencies (blockchain tools)
+npm install
+```
+
+### **2. Backend Setup**
 
 ```bash
 cd backend
+
+# Install dependencies
 npm install
+
+# Setup environment
 cp .env.example .env
-# Edit .env with your configuration
-npm run db:generate
-npm run db:push
+
+# Setup database
+npx prisma generate
+npx prisma migrate dev
+
+# Start backend server
 npm run dev
 ```
 
-### 3. Frontend Setup
+**✅ Backend running at**: http://localhost:5001
+
+### **3. Frontend Setup**
 
 ```bash
-cd ../frontend
+# In a new terminal
+cd frontend
+
+# Install dependencies
 npm install
+
+# Start frontend application
 npm start
 ```
 
-## 📦 Dependencies
+**✅ Frontend running at**: http://localhost:3000
 
-### Backend Dependencies
+## ⚙️ **Detailed Configuration**
 
-- **Express.js**: Web framework
-- **Prisma**: Database ORM
-- **Ethers.js**: Blockchain interaction
-- **JWT**: Authentication
-- **Winston**: Logging
-- **Helmet**: Security
-- **CORS**: Cross-origin requests
-- **TypeScript**: Type safety
+### **Backend Environment Variables**
+
+Edit `backend/.env` with your configuration:
+
+```bash
+# Database Configuration
+DATABASE_URL="file:./dev.db"          # SQLite for development
+# DATABASE_URL="postgresql://..."     # PostgreSQL for production
+
+# JWT Configuration
+JWT_SECRET="your-super-secure-jwt-secret-key-here"
+JWT_EXPIRES_IN="7d"
+
+# Server Configuration
+PORT=5001
+NODE_ENV="development"
+
+# Blockchain Configuration (Optional for basic features)
+POLYGON_RPC_URL="https://polygon-amoy.infura.io/v3/YOUR_PROJECT_ID"
+CONTRACT_ADDRESS="0xA1B7563567dF04ee5AE830ed9e3892d274a3EbA8"
+PRIVATE_KEY="your_private_key_for_deployment"  # Only needed for contract deployment
+
+# Logging
+LOG_LEVEL="info"
+
+# CORS Configuration
+FRONTEND_URL="http://localhost:3000"
+```
+
+### **Frontend Environment Variables**
+
+Create `frontend/.env`:
+
+```bash
+# API Configuration
+REACT_APP_API_URL="http://localhost:5001/api"
+
+# Blockchain Configuration (Optional)
+REACT_APP_CONTRACT_ADDRESS="0xA1B7563567dF04ee5AE830ed9e3892d274a3EbA8"
+REACT_APP_NETWORK_NAME="polygon-amoy"
+
+# Feature Flags
+REACT_APP_ENABLE_BLOCKCHAIN="true"
+REACT_APP_ENABLE_FILE_UPLOAD="true"
+```
+
+## 🗄️ **Database Setup**
+
+### **Development (SQLite - Default)**
+
+```bash
+cd backend
+
+# Generate Prisma client
+npx prisma generate
+
+# Apply database migrations
+npx prisma migrate dev --name init
+
+# (Optional) Seed database with sample data
+npm run db:seed
+
+# (Optional) Open Prisma Studio to view data
+npx prisma studio
+```
+
+### **Production (PostgreSQL)**
+
+```bash
+# Update DATABASE_URL in .env to PostgreSQL connection string
+DATABASE_URL="postgresql://username:password@host:port/database"
+
+# Generate and apply migrations
+npx prisma migrate deploy
+npx prisma generate
+```
+
+## 🔗 **Blockchain Setup (Optional)**
+
+The application works without blockchain functionality, but for full features:
+
+### **Local Development**
+
+```bash
+# Start local blockchain (in new terminal)
+npx hardhat node
+
+# Deploy contract to local network
+npm run deploy:local
+
+# Test contract functionality
+npm run interact
+```
+
+### **Polygon Amoy Testnet**
+
+```bash
+# Get testnet tokens from faucet
+# https://faucet.polygon.technology/
+
+# Add your private key to .env
+PRIVATE_KEY="your_private_key_here"
+
+# Deploy to testnet
+npm run deploy:amoy
+
+# Verify contract (optional)
+npm run verify:amoy
+```
+
+## 📱 **Frontend Development**
+
+### **Available Scripts**
+
+```bash
+cd frontend
+
+npm start          # Development server (hot reload)
+npm run build      # Production build
+npm run test       # Run tests
+npm run eject      # Eject from Create React App (not recommended)
+```
+
+### **Key Components**
+
+- **Authentication**: Login/Register pages
+- **Institution Portal**: Registration, verification, dashboard
+- **Credential Management**: Issue, view, manage credentials
+- **Verification System**: Multi-step document verification
+
+## 🛠️ **Backend Development**
+
+### **Available Scripts**
+
+```bash
+cd backend
+
+npm run dev        # Development server with auto-restart
+npm run build      # Build TypeScript to JavaScript
+npm start          # Production server
+npm run test       # Run tests
+npm run db:migrate # Run database migrations
+npm run db:studio  # Open Prisma Studio
+npm run db:seed    # Seed database with sample data
+```
+
+### **API Structure**
+
+- **Auth Routes**: `/api/auth/*` - Authentication endpoints
+- **Institution Routes**: `/api/institutions/*` - Institution management
+- **Credential Routes**: `/api/credentials/*` - Credential operations
+- **Verification Routes**: `/api/verification/*` - Document verification
+
+## 🧪 **Testing**
+
+### **Run All Tests**
+
+```bash
+# Smart contract tests
+npm test
+
+# Backend API tests
+cd backend && npm test
+
+# Frontend component tests
+cd frontend && npm test
+```
+
+### **Test Coverage**
+
+```bash
+# Smart contract coverage
+npm run coverage
+
+# Backend coverage
+cd backend && npm run test:coverage
+```
+
+## 🚀 **Production Deployment**
+
+### **Backend Deployment**
+
+```bash
+cd backend
+
+# Build the application
+npm run build
+
+# Set environment to production
+export NODE_ENV=production
+
+# Start the server
+npm start
+```
+
+### **Frontend Deployment**
+
+```bash
+cd frontend
+
+# Build for production
+npm run build
+
+# The build folder contains the static files
+# Deploy to your hosting platform (Vercel, Netlify, etc.)
+```
+
+### **Environment-Specific Configs**
+
+- **Development**: SQLite, local blockchain, detailed logging
+- **Staging**: PostgreSQL, testnet, moderate logging
+- **Production**: PostgreSQL, mainnet, error-only logging
+
+## 🔧 **Troubleshooting**
+
+### **Common Issues**
+
+**Port Already in Use**
+
+```bash
+# Kill process on port 3000 or 5001
+lsof -ti:3000 | xargs kill -9
+lsof -ti:5001 | xargs kill -9
+```
+
+**Database Connection Issues**
+
+```bash
+# Reset database
+cd backend
+rm prisma/dev.db
+npx prisma migrate dev
+```
+
+**Node Modules Issues**
+
+```bash
+# Clean install
+rm -rf node_modules package-lock.json
+npm install
+```
+
+**TypeScript Errors**
+
+```bash
+# Regenerate types
+npx prisma generate
+npm run build
+```
+
+### **Performance Optimization**
+
+**Backend**
+
+- Use connection pooling for database
+- Implement Redis for caching
+- Enable gzip compression
+- Use PM2 for process management
+
+**Frontend**
+
+- Enable code splitting
+- Optimize bundle size
+- Use React.memo for expensive components
+- Implement lazy loading
+
+## 📞 **Getting Help**
+
+1. **Check the logs**: Both frontend and backend have detailed logging
+2. **Review test files**: Examples of how components should work
+3. **Check environment variables**: Ensure all required variables are set
+4. **Database issues**: Use Prisma Studio to inspect data
+5. **Blockchain issues**: Check if MetaMask is connected and on correct network
+
+## 🎯 **Next Steps**
+
+After setup, you can:
+
+1. **Register** as an institution
+2. **Complete verification** by uploading documents
+3. **Issue credentials** to students
+4. **Verify credentials** using the verification system
+5. **Explore analytics** in the dashboard
+
+**🎉 You're ready to use BlockMaash DApp!**
 
 ### Frontend Dependencies
 

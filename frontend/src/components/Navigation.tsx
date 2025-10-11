@@ -32,7 +32,7 @@ const Navigation: React.FC = () => {
       name: "Dashboard",
       href: "/dashboard",
       icon: User,
-      show: !!user,
+      show: !!user && user.userType === "STUDENT",
     },
     {
       name: "My Credentials",
@@ -41,15 +41,15 @@ const Navigation: React.FC = () => {
       show: !!user && user.userType === "STUDENT",
     },
     {
-      name: "Issue Credentials",
-      href: "/issue",
+      name: "Institution Dashboard",
+      href: "/institution/dashboard",
       icon: Building2,
       show: !!user && user.userType === "ISSUER",
     },
     {
-      name: "Institution",
-      href: "/institution",
-      icon: Building2,
+      name: "Issue Credentials",
+      href: "/institution/issue-credential",
+      icon: Award,
       show: !!user && user.userType === "ISSUER",
     },
     {

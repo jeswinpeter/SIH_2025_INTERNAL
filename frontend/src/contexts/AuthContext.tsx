@@ -53,6 +53,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       } catch (error) {
         console.error("Auth check error:", error);
         authService.logout();
+        setUser(null);
       } finally {
         setIsLoading(false);
       }

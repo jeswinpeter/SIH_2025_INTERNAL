@@ -99,12 +99,23 @@ const MyCredentialsPage: React.FC = () => {
         <div className="text-center">
           <Shield className="w-16 h-16 text-gray-400 mx-auto mb-4" />
           <h2 className="text-2xl font-bold text-gray-800 mb-2">
-            Access Required
+            Authentication Required
           </h2>
           <p className="text-gray-600 mb-6">
-            Please connect your wallet to view your credentials.
+            Please log in with your wallet to view your credentials.
           </p>
-          <Button variant="primary">Connect Wallet</Button>
+          <div className="space-y-3">
+            <Button
+              variant="primary"
+              onClick={() => (window.location.href = "/login")}
+            >
+              Login with MetaMask
+            </Button>
+            <div className="text-sm text-gray-500">
+              Note: Tokens expire after 24 hours. If you were previously logged
+              in, please login again.
+            </div>
+          </div>
         </div>
       </div>
     );
