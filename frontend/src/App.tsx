@@ -77,9 +77,30 @@ function App() {
                 />
 
                 {/* Admin Routes */}
-                <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
-                <Route path="/admin/institutions" element={<AdminRoute><InstitutionManagement /></AdminRoute>} />
-                <Route path="/admin/institutions/:institutionId" element={<AdminRoute><InstitutionDetailPage /></AdminRoute>} />
+                <Route
+                  path="/admin"
+                  element={
+                    <AdminRoute>
+                      <AdminDashboard />
+                    </AdminRoute>
+                  }
+                />
+                <Route
+                  path="/admin/institutions"
+                  element={
+                    <AdminRoute>
+                      <InstitutionManagement />
+                    </AdminRoute>
+                  }
+                />
+                <Route
+                  path="/admin/institutions/:institutionId"
+                  element={
+                    <AdminRoute>
+                      <InstitutionDetailPage />
+                    </AdminRoute>
+                  }
+                />
               </Routes>
             </main>
             <Toaster

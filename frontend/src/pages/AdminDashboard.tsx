@@ -37,9 +37,13 @@ interface PendingInstitution {
 
 const AdminDashboard: React.FC = () => {
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState<'overview' | 'admins' | 'analytics'>('overview');
+  const [activeTab, setActiveTab] = useState<
+    "overview" | "admins" | "analytics"
+  >("overview");
   const [stats, setStats] = useState<AdminStats | null>(null);
-  const [pendingInstitutions, setPendingInstitutions] = useState<PendingInstitution[]>([]);
+  const [pendingInstitutions, setPendingInstitutions] = useState<
+    PendingInstitution[]
+  >([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -54,7 +58,7 @@ const AdminDashboard: React.FC = () => {
         adminService.getDashboardStats(),
         adminService.getPendingInstitutions(),
       ]);
-      
+
       setStats(statsData);
       setPendingInstitutions(institutionsData);
     } catch (error: any) {
@@ -92,20 +96,26 @@ const AdminDashboard: React.FC = () => {
       under_review: <Eye className="h-4 w-4" />,
     };
 
-    const style = statusStyles[status as keyof typeof statusStyles] || "bg-gray-100 text-gray-800";
-    const icon = icons[status as keyof typeof icons] || <AlertTriangle className="h-4 w-4" />;
+    const style =
+      statusStyles[status as keyof typeof statusStyles] ||
+      "bg-gray-100 text-gray-800";
+    const icon = icons[status as keyof typeof icons] || (
+      <AlertTriangle className="h-4 w-4" />
+    );
 
     return (
-      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${style}`}>
+      <span
+        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${style}`}
+      >
         {icon}
-        <span className="ml-1 capitalize">{status.replace('_', ' ')}</span>
+        <span className="ml-1 capitalize">{status.replace("_", " ")}</span>
       </span>
     );
   };
 
   const renderTabContent = () => {
     switch (activeTab) {
-      case 'overview':
+      case "overview":
         return (
           <>
             {/* Stats Overview */}
@@ -113,8 +123,12 @@ const AdminDashboard: React.FC = () => {
               <div className="bg-white rounded-lg shadow p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-gray-600">Total Institutions</p>
-                    <p className="text-3xl font-bold text-blue-600">{stats?.totalInstitutions || 0}</p>
+                    <p className="text-sm font-medium text-gray-600">
+                      Total Institutions
+                    </p>
+                    <p className="text-3xl font-bold text-blue-600">
+                      {stats?.totalInstitutions || 0}
+                    </p>
                   </div>
                   <Building2 className="h-8 w-8 text-blue-600" />
                 </div>
@@ -123,8 +137,12 @@ const AdminDashboard: React.FC = () => {
               <div className="bg-white rounded-lg shadow p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-gray-600">Pending Verifications</p>
-                    <p className="text-3xl font-bold text-orange-600">{stats?.pendingVerifications || 0}</p>
+                    <p className="text-sm font-medium text-gray-600">
+                      Pending Verifications
+                    </p>
+                    <p className="text-3xl font-bold text-orange-600">
+                      {stats?.pendingVerifications || 0}
+                    </p>
                   </div>
                   <Clock className="h-8 w-8 text-orange-600" />
                 </div>
@@ -133,8 +151,12 @@ const AdminDashboard: React.FC = () => {
               <div className="bg-white rounded-lg shadow p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-gray-600">Approved Institutions</p>
-                    <p className="text-3xl font-bold text-green-600">{stats?.approvedInstitutions || 0}</p>
+                    <p className="text-sm font-medium text-gray-600">
+                      Approved Institutions
+                    </p>
+                    <p className="text-3xl font-bold text-green-600">
+                      {stats?.approvedInstitutions || 0}
+                    </p>
                   </div>
                   <CheckCircle className="h-8 w-8 text-green-600" />
                 </div>
@@ -143,8 +165,12 @@ const AdminDashboard: React.FC = () => {
               <div className="bg-white rounded-lg shadow p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-gray-600">Credentials Issued</p>
-                    <p className="text-3xl font-bold text-purple-600">{stats?.totalCredentialsIssued || 0}</p>
+                    <p className="text-sm font-medium text-gray-600">
+                      Credentials Issued
+                    </p>
+                    <p className="text-3xl font-bold text-purple-600">
+                      {stats?.totalCredentialsIssued || 0}
+                    </p>
                   </div>
                   <FileCheck className="h-8 w-8 text-purple-600" />
                 </div>
@@ -162,12 +188,13 @@ const AdminDashboard: React.FC = () => {
                   Manage Institutions
                 </h3>
                 <p className="text-gray-600">
-                  Review applications, authorize institutions, and manage verifications
+                  Review applications, authorize institutions, and manage
+                  verifications
                 </p>
               </button>
 
               <button
-                onClick={() => setActiveTab('admins')}
+                onClick={() => setActiveTab("admins")}
                 className="bg-white rounded-lg shadow p-6 text-left hover:shadow-md transition-shadow"
               >
                 <Shield className="h-8 w-8 text-green-600 mb-3" />
@@ -180,7 +207,7 @@ const AdminDashboard: React.FC = () => {
               </button>
 
               <button
-                onClick={() => setActiveTab('analytics')}
+                onClick={() => setActiveTab("analytics")}
                 className="bg-white rounded-lg shadow p-6 text-left hover:shadow-md transition-shadow"
               >
                 <BarChart3 className="h-8 w-8 text-purple-600 mb-3" />
@@ -261,7 +288,9 @@ const AdminDashboard: React.FC = () => {
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                             <button
-                              onClick={() => handleViewInstitution(institution.id)}
+                              onClick={() =>
+                                handleViewInstitution(institution.id)
+                              }
                               className="text-blue-600 hover:text-blue-900"
                             >
                               Review
@@ -286,9 +315,9 @@ const AdminDashboard: React.FC = () => {
             </div>
           </>
         );
-      case 'admins':
+      case "admins":
         return <AdminManagement />;
-      case 'analytics':
+      case "analytics":
         return <PlatformStatistics />;
       default:
         return null;
@@ -309,7 +338,9 @@ const AdminDashboard: React.FC = () => {
       <div className="bg-white shadow">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="py-6">
-            <h1 className="text-3xl font-bold text-gray-900">Admin Dashboard</h1>
+            <h1 className="text-3xl font-bold text-gray-900">
+              Admin Dashboard
+            </h1>
             <p className="mt-2 text-gray-600">
               Manage institutions, users, and platform settings
             </p>
@@ -322,33 +353,33 @@ const AdminDashboard: React.FC = () => {
         <div className="border-b border-gray-200 mb-8">
           <nav className="-mb-px flex space-x-8" aria-label="Tabs">
             <button
-              onClick={() => setActiveTab('overview')}
+              onClick={() => setActiveTab("overview")}
               className={`${
-                activeTab === 'overview'
-                  ? 'border-blue-500 text-blue-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                activeTab === "overview"
+                  ? "border-blue-500 text-blue-600"
+                  : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
               } whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm transition-colors duration-200`}
             >
               <Building2 className="h-5 w-5 inline mr-2" />
               Overview
             </button>
             <button
-              onClick={() => setActiveTab('admins')}
+              onClick={() => setActiveTab("admins")}
               className={`${
-                activeTab === 'admins'
-                  ? 'border-blue-500 text-blue-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                activeTab === "admins"
+                  ? "border-blue-500 text-blue-600"
+                  : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
               } whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm transition-colors duration-200`}
             >
               <Shield className="h-5 w-5 inline mr-2" />
               Admin Management
             </button>
             <button
-              onClick={() => setActiveTab('analytics')}
+              onClick={() => setActiveTab("analytics")}
               className={`${
-                activeTab === 'analytics'
-                  ? 'border-blue-500 text-blue-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                activeTab === "analytics"
+                  ? "border-blue-500 text-blue-600"
+                  : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
               } whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm transition-colors duration-200`}
             >
               <BarChart3 className="h-5 w-5 inline mr-2" />

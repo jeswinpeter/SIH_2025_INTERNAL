@@ -21,7 +21,7 @@ const LoginPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string>("");
   const [showTestingMode, setShowTestingMode] = useState(
-    process.env.NODE_ENV === 'development'
+    process.env.NODE_ENV === "development"
   );
 
   // Redirect if already logged in
@@ -60,10 +60,16 @@ const LoginPage: React.FC = () => {
       let errorMessage = err.message || err.toString() || "Login failed";
 
       // Check if it's a backend connectivity issue
-      if (errorMessage.includes("429") || errorMessage.includes("Too Many Requests") || 
-          errorMessage.includes("Network Error") || errorMessage.includes("timeout") ||
-          errorMessage.includes("ERR_NETWORK") || errorMessage.includes("ECONNREFUSED")) {
-        errorMessage = "Backend server is not available. Please use the Testing Mode buttons below or start the backend server.";
+      if (
+        errorMessage.includes("429") ||
+        errorMessage.includes("Too Many Requests") ||
+        errorMessage.includes("Network Error") ||
+        errorMessage.includes("timeout") ||
+        errorMessage.includes("ERR_NETWORK") ||
+        errorMessage.includes("ECONNREFUSED")
+      ) {
+        errorMessage =
+          "Backend server is not available. Please use the Testing Mode buttons below or start the backend server.";
       } else if (errorMessage.includes("timed out")) {
         errorMessage +=
           " Make sure MetaMask is unlocked and check for any popup windows.";
@@ -116,7 +122,7 @@ const LoginPage: React.FC = () => {
   };
 
   // Testing functions for development
-  const loginAsTestUser = async (userType: 'ADMIN' | 'ISSUER' | 'STUDENT') => {
+  const loginAsTestUser = async (userType: "ADMIN" | "ISSUER" | "STUDENT") => {
     setError(null);
     setStatusMessage("");
     setIsLoggingIn(true);
@@ -124,20 +130,20 @@ const LoginPage: React.FC = () => {
     try {
       const testUsers = {
         ADMIN: {
-          walletAddress: '0x2a8acff1384a2428a40fc96bf5b6051b12086ec0',
-          userType: 'ADMIN',
-          dashboardPath: '/admin'
+          walletAddress: "0x2a8acff1384a2428a40fc96bf5b6051b12086ec0",
+          userType: "ADMIN",
+          dashboardPath: "/admin",
         },
         ISSUER: {
-          walletAddress: '0x1234567890123456789012345678901234567890',
-          userType: 'ISSUER', 
-          dashboardPath: '/institution/dashboard'
+          walletAddress: "0x1234567890123456789012345678901234567890",
+          userType: "ISSUER",
+          dashboardPath: "/institution/dashboard",
         },
         STUDENT: {
-          walletAddress: '0x9876543210987654321098765432109876543210',
-          userType: 'STUDENT',
-          dashboardPath: '/dashboard'
-        }
+          walletAddress: "0x9876543210987654321098765432109876543210",
+          userType: "STUDENT",
+          dashboardPath: "/dashboard",
+        },
       };
 
       const testUser = testUsers[userType];
@@ -147,7 +153,7 @@ const LoginPage: React.FC = () => {
       const userData = {
         id: `test-${userType.toLowerCase()}-id`,
         walletAddress: testUser.walletAddress,
-        userType: testUser.userType as 'ADMIN' | 'ISSUER' | 'STUDENT',
+        userType: testUser.userType as "ADMIN" | "ISSUER" | "STUDENT",
         email: `test-${userType.toLowerCase()}@skillmaash.com`,
         isActive: true,
         createdAt: new Date(),
@@ -156,35 +162,34 @@ const LoginPage: React.FC = () => {
           id: `profile-${userType.toLowerCase()}-id`,
           userId: `test-${userType.toLowerCase()}-id`,
           firstName: `Test ${userType}`,
-          lastName: 'User',
+          lastName: "User",
           bio: `Sample ${userType} user for testing`,
           isPublic: true,
           createdAt: new Date(),
-          updatedAt: new Date()
-        }
+          updatedAt: new Date(),
+        },
       };
 
       // Clear any existing auth data first
       localStorage.clear();
-      
-      // Set up testing mode with all required data
-      localStorage.setItem('testing_mode', 'true');
-      localStorage.setItem('auth_token', 'test-token-' + Date.now());
-      localStorage.setItem('accessToken', 'test-token-' + Date.now()); // For API service
-      localStorage.setItem('user_data', JSON.stringify(userData));
 
-      console.log('Test login: Setup complete, navigating immediately...');
-      
+      // Set up testing mode with all required data
+      localStorage.setItem("testing_mode", "true");
+      localStorage.setItem("auth_token", "test-token-" + Date.now());
+      localStorage.setItem("accessToken", "test-token-" + Date.now()); // For API service
+      localStorage.setItem("user_data", JSON.stringify(userData));
+
+      console.log("Test login: Setup complete, navigating immediately...");
+
       // Navigate immediately and let the page handle authentication
       navigate(testUser.dashboardPath);
-      
+
       // Force a page reload to ensure clean state
       setTimeout(() => {
         window.location.reload();
       }, 100);
-
     } catch (err: any) {
-      console.error('Test login failed:', err);
+      console.error("Test login failed:", err);
       setError(`Failed to login as ${userType}: ${err.message}`);
       setStatusMessage("");
     } finally {
@@ -414,8 +419,14 @@ const LoginPage: React.FC = () => {
                 <div className="flex items-center">
                   <AlertCircle className="h-4 w-4 text-amber-600 mr-2" />
                   <div className="text-xs text-amber-800">
-                    <div className="font-medium">Backend Server Required for Normal Login</div>
-                    <div className="mt-1">If you're getting connection errors above, use Testing Mode below to explore all features without a backend server.</div>
+                    <div className="font-medium">
+                      Backend Server Required for Normal Login
+                    </div>
+                    <div className="mt-1">
+                      If you're getting connection errors above, use Testing
+                      Mode below to explore all features without a backend
+                      server.
+                    </div>
                   </div>
                 </div>
               </div>
@@ -431,41 +442,53 @@ const LoginPage: React.FC = () => {
                   Quick login with sample data for testing all features
                 </p>
               </div>
-              
+
               <div className="grid grid-cols-1 gap-3">
                 <button
-                  onClick={() => loginAsTestUser('ADMIN')}
+                  onClick={() => loginAsTestUser("ADMIN")}
                   disabled={isLoggingIn}
                   className="flex items-center justify-center px-4 py-3 bg-red-50 border border-red-200 rounded-lg hover:bg-red-100 transition-colors disabled:opacity-50"
                 >
                   <Shield className="h-5 w-5 text-red-600 mr-2" />
                   <div className="text-left">
-                    <div className="text-sm font-medium text-red-800">Admin Dashboard</div>
-                    <div className="text-xs text-red-600">Manage users, institutions & platform</div>
+                    <div className="text-sm font-medium text-red-800">
+                      Admin Dashboard
+                    </div>
+                    <div className="text-xs text-red-600">
+                      Manage users, institutions & platform
+                    </div>
                   </div>
                 </button>
 
                 <button
-                  onClick={() => loginAsTestUser('ISSUER')}
+                  onClick={() => loginAsTestUser("ISSUER")}
                   disabled={isLoggingIn}
                   className="flex items-center justify-center px-4 py-3 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 transition-colors disabled:opacity-50"
                 >
                   <Building2 className="h-5 w-5 text-blue-600 mr-2" />
                   <div className="text-left">
-                    <div className="text-sm font-medium text-blue-800">Institution Dashboard</div>
-                    <div className="text-xs text-blue-600">Issue credentials & manage students</div>
+                    <div className="text-sm font-medium text-blue-800">
+                      Institution Dashboard
+                    </div>
+                    <div className="text-xs text-blue-600">
+                      Issue credentials & manage students
+                    </div>
                   </div>
                 </button>
 
                 <button
-                  onClick={() => loginAsTestUser('STUDENT')}
+                  onClick={() => loginAsTestUser("STUDENT")}
                   disabled={isLoggingIn}
                   className="flex items-center justify-center px-4 py-3 bg-green-50 border border-green-200 rounded-lg hover:bg-green-100 transition-colors disabled:opacity-50"
                 >
                   <User className="h-5 w-5 text-green-600 mr-2" />
                   <div className="text-left">
-                    <div className="text-sm font-medium text-green-800">Student Dashboard</div>
-                    <div className="text-xs text-green-600">View & manage your credentials</div>
+                    <div className="text-sm font-medium text-green-800">
+                      Student Dashboard
+                    </div>
+                    <div className="text-xs text-green-600">
+                      View & manage your credentials
+                    </div>
                   </div>
                 </button>
               </div>
@@ -482,7 +505,7 @@ const LoginPage: React.FC = () => {
           )}
 
           {/* Show testing mode toggle for development */}
-          {process.env.NODE_ENV === 'development' && !showTestingMode && (
+          {process.env.NODE_ENV === "development" && !showTestingMode && (
             <div className="mt-6 pt-6 border-t border-gray-200 text-center">
               {error && error.includes("Backend server is not available") ? (
                 <div className="mb-3 p-3 bg-purple-50 border border-purple-200 rounded-lg">
@@ -497,8 +520,8 @@ const LoginPage: React.FC = () => {
               <button
                 onClick={() => setShowTestingMode(true)}
                 className={`text-xs hover:underline flex items-center justify-center mx-auto ${
-                  error && error.includes("Backend server is not available") 
-                    ? "text-purple-700 font-medium" 
+                  error && error.includes("Backend server is not available")
+                    ? "text-purple-700 font-medium"
                     : "text-purple-600 hover:text-purple-700"
                 }`}
               >

@@ -51,7 +51,9 @@ const InstitutionManagement: React.FC = () => {
         page: currentPage,
         limit: pageSize,
         ...(statusFilter && { status: statusFilter }),
-        ...(authorizationFilter && { isAuthorized: authorizationFilter === 'true' }),
+        ...(authorizationFilter && {
+          isAuthorized: authorizationFilter === "true",
+        }),
         ...(searchTerm && { search: searchTerm }),
       };
 
@@ -71,13 +73,16 @@ const InstitutionManagement: React.FC = () => {
     navigate(`/admin/institutions/${institutionId}`);
   };
 
-  const handleAuthorizeInstitution = async (institutionId: string, action: 'authorize' | 'revoke') => {
+  const handleAuthorizeInstitution = async (
+    institutionId: string,
+    action: "authorize" | "revoke"
+  ) => {
     try {
       await adminService.manageInstitutionAuthorization({
         institutionId,
-        action
+        action,
       });
-      
+
       toast.success(`Institution ${action}d successfully`);
       loadInstitutions();
     } catch (error: any) {
@@ -158,12 +163,15 @@ const InstitutionManagement: React.FC = () => {
             <ArrowLeft className="h-4 w-4 mr-1" />
             Back to Admin Dashboard
           </button>
-          
+
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">Institution Management</h1>
+              <h1 className="text-3xl font-bold text-gray-900">
+                Institution Management
+              </h1>
               <p className="text-gray-600 mt-1">
-                Manage institution applications and authorizations ({total} total)
+                Manage institution applications and authorizations ({total}{" "}
+                total)
               </p>
             </div>
           </div>
@@ -279,7 +287,10 @@ const InstitutionManagement: React.FC = () => {
                           {institution.contactPerson}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-mono">
-                          {`${institution.walletAddress.slice(0, 6)}...${institution.walletAddress.slice(-4)}`}
+                          {`${institution.walletAddress.slice(
+                            0,
+                            6
+                          )}...${institution.walletAddress.slice(-4)}`}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           {getStatusBadge(institution.verificationStatus)}
@@ -293,23 +304,36 @@ const InstitutionManagement: React.FC = () => {
                         <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                           <div className="flex items-center justify-end space-x-2">
                             <button
-                              onClick={() => handleViewInstitution(institution.id)}
+                              onClick={() =>
+                                handleViewInstitution(institution.id)
+                              }
                               className="text-blue-600 hover:text-blue-900"
                             >
                               <Eye className="h-4 w-4" />
                             </button>
-                            {institution.verificationStatus === 'approved' && !institution.isAuthorized && (
-                              <button
-                                onClick={() => handleAuthorizeInstitution(institution.id, 'authorize')}
-                                className="text-green-600 hover:text-green-900"
-                                title="Authorize Institution"
-                              >
-                                <CheckCircle className="h-4 w-4" />
-                              </button>
-                            )}
+                            {institution.verificationStatus === "approved" &&
+                              !institution.isAuthorized && (
+                                <button
+                                  onClick={() =>
+                                    handleAuthorizeInstitution(
+                                      institution.id,
+                                      "authorize"
+                                    )
+                                  }
+                                  className="text-green-600 hover:text-green-900"
+                                  title="Authorize Institution"
+                                >
+                                  <CheckCircle className="h-4 w-4" />
+                                </button>
+                              )}
                             {institution.isAuthorized && (
                               <button
-                                onClick={() => handleAuthorizeInstitution(institution.id, 'revoke')}
+                                onClick={() =>
+                                  handleAuthorizeInstitution(
+                                    institution.id,
+                                    "revoke"
+                                  )
+                                }
                                 className="text-red-600 hover:text-red-900"
                                 title="Revoke Authorization"
                               >
@@ -329,14 +353,18 @@ const InstitutionManagement: React.FC = () => {
                 <div className="bg-white px-4 py-3 flex items-center justify-between border-t border-gray-200 sm:px-6">
                   <div className="flex-1 flex justify-between sm:hidden">
                     <button
-                      onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
+                      onClick={() =>
+                        setCurrentPage(Math.max(1, currentPage - 1))
+                      }
                       disabled={currentPage === 1}
                       className="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       Previous
                     </button>
                     <button
-                      onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
+                      onClick={() =>
+                        setCurrentPage(Math.min(totalPages, currentPage + 1))
+                      }
                       disabled={currentPage === totalPages}
                       className="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
@@ -346,7 +374,11 @@ const InstitutionManagement: React.FC = () => {
                   <div className="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
                     <div>
                       <p className="text-sm text-gray-700">
-                        Showing <span className="font-medium">{(currentPage - 1) * pageSize + 1}</span> to{" "}
+                        Showing{" "}
+                        <span className="font-medium">
+                          {(currentPage - 1) * pageSize + 1}
+                        </span>{" "}
+                        to{" "}
                         <span className="font-medium">
                           {Math.min(currentPage * pageSize, total)}
                         </span>{" "}
@@ -356,7 +388,9 @@ const InstitutionManagement: React.FC = () => {
                     <div>
                       <nav className="relative z-0 inline-flex rounded-md shadow-sm -space-x-px">
                         <button
-                          onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
+                          onClick={() =>
+                            setCurrentPage(Math.max(1, currentPage - 1))
+                          }
                           disabled={currentPage === 1}
                           className="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
                         >
@@ -382,7 +416,10 @@ const InstitutionManagement: React.FC = () => {
                                 {page}
                               </button>
                             );
-                          } else if (page === currentPage - 2 || page === currentPage + 2) {
+                          } else if (
+                            page === currentPage - 2 ||
+                            page === currentPage + 2
+                          ) {
                             return (
                               <span
                                 key={page}
@@ -395,7 +432,11 @@ const InstitutionManagement: React.FC = () => {
                           return null;
                         })}
                         <button
-                          onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
+                          onClick={() =>
+                            setCurrentPage(
+                              Math.min(totalPages, currentPage + 1)
+                            )
+                          }
                           disabled={currentPage === totalPages}
                           className="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
                         >

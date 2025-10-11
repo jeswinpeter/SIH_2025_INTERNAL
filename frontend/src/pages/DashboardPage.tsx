@@ -7,10 +7,15 @@ import DashboardHeader from "../components/DashboardHeader";
 const DashboardPage: React.FC = () => {
   const { user, isLoading } = useAuth();
 
-  console.log('DashboardPage: Rendering with user:', user, 'loading:', isLoading);
+  console.log(
+    "DashboardPage: Rendering with user:",
+    user,
+    "loading:",
+    isLoading
+  );
 
   if (isLoading) {
-    console.log('DashboardPage: Still loading...');
+    console.log("DashboardPage: Still loading...");
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary-600"></div>
@@ -19,15 +24,15 @@ const DashboardPage: React.FC = () => {
   }
 
   if (!user) {
-    console.log('DashboardPage: No user, redirecting to login');
+    console.log("DashboardPage: No user, redirecting to login");
     return <Navigate to="/login" replace />;
   }
 
-  console.log('DashboardPage: User authenticated:', user.userType);
+  console.log("DashboardPage: User authenticated:", user.userType);
 
   // Redirect admin users to the dedicated admin dashboard
   if (user.userType === "ADMIN") {
-    console.log('DashboardPage: Admin user, redirecting to admin dashboard');
+    console.log("DashboardPage: Admin user, redirecting to admin dashboard");
     return <Navigate to="/admin" replace />;
   }
 
