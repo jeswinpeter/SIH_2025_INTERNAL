@@ -14,6 +14,7 @@ const LoginPage: React.FC = () => {
   const { user, wallet, login, connectWallet } = useAuth();
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [statusMessage, setStatusMessage] = useState<string>("");
 
   // Redirect if already logged in
   if (user) {
@@ -31,13 +32,40 @@ const LoginPage: React.FC = () => {
 
   const handleLogin = async () => {
     setError(null);
+    setStatusMessage("");
     setIsLoggingIn(true);
 
     try {
+      console.log("LoginPage: Starting login...");
+      setStatusMessage("Connecting to MetaMask...");
+
+      // Add a small delay to ensure the status message is shown
+      await new Promise((resolve) => setTimeout(resolve, 100));
+
       await login();
+      console.log("LoginPage: Login completed successfully");
+      setStatusMessage("Login successful! Redirecting...");
     } catch (err: any) {
-      setError(err.message || "Login failed");
+      console.error("LoginPage: Login failed:", err);
+      setStatusMessage("");
+
+      let errorMessage = err.message || err.toString() || "Login failed";
+
+      // Provide helpful error messages
+      if (errorMessage.includes("timed out")) {
+        errorMessage +=
+          " Make sure MetaMask is unlocked and check for any popup windows.";
+      } else if (errorMessage.includes("rejected")) {
+        errorMessage =
+          "Signature was rejected. Please try again and approve the signature request in MetaMask.";
+      } else if (errorMessage.includes("User denied")) {
+        errorMessage =
+          "Connection rejected. Please try again and approve the connection request in MetaMask.";
+      }
+
+      setError(errorMessage);
     } finally {
+      console.log("LoginPage: Setting isLoggingIn to false");
       setIsLoggingIn(false);
     }
   };
@@ -91,6 +119,26 @@ const LoginPage: React.FC = () => {
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
         <div className="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
+          {/* Status Message */}
+          {statusMessage && (
+            <div className="mb-6 rounded-md bg-blue-50 p-4">
+              <div className="flex">
+                <div className="flex-shrink-0">
+                  <RefreshCw className="h-5 w-5 text-blue-400 animate-spin" />
+                </div>
+                <div className="ml-3">
+                  <div className="text-sm text-blue-700">{statusMessage}</div>
+                  {isLoggingIn && (
+                    <div className="mt-2 text-xs text-blue-600">
+                      🦊 Check MetaMask for popups or notifications. You may
+                      need to click the MetaMask icon in your browser.
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Error Display */}
           {error && (
             <div className="mb-6 rounded-md bg-red-50 p-4">

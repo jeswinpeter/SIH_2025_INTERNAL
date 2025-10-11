@@ -150,13 +150,21 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const login = async () => {
     try {
+      console.log("AuthContext: Starting login process...");
       setIsLoading(true);
       const userData = await authService.loginWithMetaMask();
+      console.log(
+        "AuthContext: Login successful, setting user data:",
+        userData
+      );
       setUser(userData);
     } catch (error) {
-      console.error("Login error:", error);
+      console.error("AuthContext: Login error:", error);
       throw error;
     } finally {
+      console.log(
+        "AuthContext: Login process finished, setting loading to false"
+      );
       setIsLoading(false);
     }
   };

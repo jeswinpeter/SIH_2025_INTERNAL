@@ -2,6 +2,7 @@ import React from "react";
 import { useAuth } from "../contexts/AuthContext";
 import { Navigate } from "react-router-dom";
 import { Award, Users, Building2, TrendingUp } from "lucide-react";
+import DashboardHeader from "../components/DashboardHeader";
 
 const DashboardPage: React.FC = () => {
   const { user, isLoading } = useAuth();
@@ -47,17 +48,12 @@ const DashboardPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">
-            Welcome back, {user.profile?.firstName || "User"}!
-          </h1>
-          <p className="text-gray-600 mt-2">
-            Here's what's happening with your credentials today.
-          </p>
-        </div>
+      <DashboardHeader
+        title={`Welcome back, ${user.profile?.firstName || "User"}!`}
+        subtitle="Here's what's happening with your credentials today."
+      />
 
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* User Info Card */}
         <div className="bg-white overflow-hidden shadow rounded-lg mb-8">
           <div className="px-4 py-5 sm:p-6">
