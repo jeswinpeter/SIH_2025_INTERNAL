@@ -1,5 +1,5 @@
 import apiService from './api.service';
-import { Credential, ApiResponse, PaginatedResponse } from '../types';
+import { Credential, ApiResponse } from '../types';
 
 class CredentialService {
   // Issue a new credential (issuer only)
@@ -30,11 +30,15 @@ class CredentialService {
     pagination: any;
   }> {
     try {
-      const url = walletAddress 
-        ? `/credentials/user/${walletAddress}?page=${page}&limit=${limit}`
-        : `/credentials/user?page=${page}&limit=${limit}`;
+      // Use the /my endpoint which requires authentication
+      const url = `/credentials/my?page=${page}&limit=${limit}`;
+
+      console.log('Fetching credentials from:', url);
+      console.log('Auth token:', localStorage.getItem('accessToken') ? 'Present' : 'Missing');
 
       const response: any = await apiService.get(url);
+
+      console.log('Credentials response:', response);
 
       if (!response.success) {
         throw new Error(response.message || 'Failed to get credentials');

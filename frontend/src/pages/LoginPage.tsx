@@ -1,8 +1,7 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import Button from "../components/Button";
-import LoadingSpinner from "../components/LoadingSpinner";
 import {
   Wallet,
   AlertCircle,
@@ -237,13 +236,13 @@ const LoginPage: React.FC = () => {
             <div className="text-center">
               <p className="text-sm text-gray-500">
                 By connecting your wallet, you agree to our{" "}
-                <a href="#" className="text-primary-600 hover:text-primary-500">
+                <button className="text-primary-600 hover:text-primary-500 underline">
                   Terms of Service
-                </a>{" "}
+                </button>{" "}
                 and{" "}
-                <a href="#" className="text-primary-600 hover:text-primary-500">
+                <button className="text-primary-600 hover:text-primary-500 underline">
                   Privacy Policy
-                </a>
+                </button>
               </p>
             </div>
           </div>
@@ -263,12 +262,9 @@ const LoginPage: React.FC = () => {
                 >
                   MetaMask Setup Guide
                 </a>
-                <a
-                  href="#"
-                  className="block text-sm text-primary-600 hover:text-primary-500"
-                >
+                <button className="block text-sm text-primary-600 hover:text-primary-500 underline">
                   How to Get Testnet MATIC
-                </a>
+                </button>
               </div>
             </div>
           </div>

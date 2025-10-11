@@ -6,6 +6,8 @@ import Navigation from "./components/Navigation";
 import LandingPage from "./pages/LandingPage";
 import LoginPage from "./pages/LoginPage";
 import DashboardPage from "./pages/DashboardPage";
+import MyCredentialsPage from "./pages/MyCredentialsPage";
+import VerifyPage from "./pages/VerifyPage";
 import WalletDebugPage from "./pages/WalletDebugPage";
 import "./App.css";
 
@@ -31,8 +33,9 @@ function App() {
                 <Route path="/" element={<LandingPage />} />
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/dashboard" element={<DashboardPage />} />
-                <Route path="/debug" element={<WalletDebugPage />} />
-                {/* More routes will be added here */}
+                <Route path="/credentials" element={<MyCredentialsPage />} />
+                <Route path="/verify" element={<VerifyPage />} />
+                <Route path="/wallet-debug" element={<WalletDebugPage />} />
               </Routes>
             </main>
           </div>

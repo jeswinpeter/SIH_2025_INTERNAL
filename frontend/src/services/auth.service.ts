@@ -4,17 +4,20 @@ import { AuthResponse, NonceResponse, User } from '../types';
 
 class AuthService {
   // Get nonce for wallet signature
-  async getNonce(walletAddress: string): Promise<string> {
+  async getNonce(walletAddress: string): Promise<{ message: string; timestamp: number }> {
     try {
       const response: NonceResponse = await apiService.get(
         `/auth/nonce/${walletAddress}`
       );
       
-      if (!response.success || !response.data?.message) {
+      if (!response.success || !response.data?.message || !response.data?.timestamp) {
         throw new Error('Failed to get nonce');
       }
       
-      return response.data.message;
+      return {
+        message: response.data.message,
+        timestamp: response.data.timestamp
+      };
     } catch (error) {
       console.error('Get nonce error:', error);
       throw error;
@@ -40,12 +43,13 @@ class AuthService {
   }
 
   // Login with wallet signature
-  async login(walletAddress: string, signature: string, message: string): Promise<User> {
+  async login(walletAddress: string, signature: string, message: string, timestamp: number): Promise<User> {
     try {
       const response: AuthResponse = await apiService.post('/auth/login', {
         walletAddress,
         signature,
         message,
+        timestamp,
       });
 
       if (!response.success || !response.data) {
@@ -81,14 +85,14 @@ class AuthService {
 
       const walletAddress = accounts[0];
 
-      // Get nonce
-      const message = await this.getNonce(walletAddress);
+      // Get nonce and timestamp
+      const nonceData = await this.getNonce(walletAddress);
 
       // Sign message
-      const signature = await this.signMessage(message);
+      const signature = await this.signMessage(nonceData.message);
 
       // Login
-      const user = await this.login(walletAddress, signature, message);
+      const user = await this.login(walletAddress, signature, nonceData.message, nonceData.timestamp);
 
       return user;
     } catch (error) {

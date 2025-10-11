@@ -67,19 +67,47 @@ const WalletDebugPage: React.FC = () => {
 
     try {
       if (!window.ethereum) {
+        addLog("❌ window.ethereum not found");
         throw new Error("MetaMask not installed");
       }
 
+      addLog("✅ MetaMask provider found");
       addLog("📝 Requesting account access...");
+
+      // First check if MetaMask is unlocked
+      try {
+        const accounts = await window.ethereum.request({
+          method: "eth_accounts",
+        });
+        addLog(`🔍 Existing accounts: ${accounts.length}`);
+        if (accounts.length > 0) {
+          addLog(`📍 Already connected to: ${accounts[0]}`);
+        }
+      } catch (error: any) {
+        addLog(`⚠️ Error checking existing accounts: ${error.message}`);
+      }
+
+      // Request account access
       const accounts = await window.ethereum.request({
         method: "eth_requestAccounts",
       });
 
       addLog(`✅ Connected! Accounts: ${accounts.length}`);
+      if (accounts.length === 0) {
+        throw new Error("No accounts returned from MetaMask");
+      }
+
       addLog(`📍 Active account: ${accounts[0]}`);
 
       const chainId = await window.ethereum.request({ method: "eth_chainId" });
       addLog(`🌐 Network: ${chainId} (${parseInt(chainId, 16)})`);
+
+      // Test if the account is a valid Ethereum address
+      if (!/^0x[a-fA-F0-9]{40}$/.test(accounts[0])) {
+        addLog(`⚠️ Warning: Account format might be invalid: ${accounts[0]}`);
+      } else {
+        addLog(`✅ Account format is valid: ${accounts[0]}`);
+      }
 
       setWalletState((prev) => ({
         ...prev,
@@ -90,6 +118,9 @@ const WalletDebugPage: React.FC = () => {
       }));
     } catch (error: any) {
       addLog(`❌ Connection failed: ${error.message}`);
+      if (error.code) {
+        addLog(`🔢 Error code: ${error.code}`);
+      }
       setWalletState((prev) => ({ ...prev, error: error.message }));
     }
   };
@@ -105,14 +136,27 @@ const WalletDebugPage: React.FC = () => {
 
     try {
       addLog("📡 Requesting nonce from backend...");
+      addLog(`📍 Request URL: http://localhost:5001/api/auth/nonce/${account}`);
+
       const response = await fetch(
-        `http://localhost:5001/api/auth/nonce/${account}`
+        `http://localhost:5001/api/auth/nonce/${account}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
       );
 
       addLog(`📊 Response status: ${response.status} ${response.statusText}`);
 
       if (!response.ok) {
         const errorText = await response.text();
+        addLog(
+          `❌ Response headers: ${
+            response.headers.get("content-type") || "unknown"
+          }`
+        );
         addLog(`❌ Response body: ${errorText}`);
         throw new Error(
           `HTTP ${response.status}: ${response.statusText}\nBody: ${errorText}`
@@ -153,6 +197,7 @@ const WalletDebugPage: React.FC = () => {
             walletAddress: account,
             signature: signature,
             message: data.data.message,
+            timestamp: data.data.timestamp,
           }),
         }
       );
@@ -225,6 +270,35 @@ const WalletDebugPage: React.FC = () => {
           🔧 Wallet Connection Debug Tool
         </h1>
 
+        {/* Troubleshooting Guide */}
+        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6 mb-6">
+          <h2 className="text-lg font-semibold text-yellow-800 mb-3">
+            📋 MetaMask Connection Troubleshooting
+          </h2>
+          <div className="text-sm text-yellow-700 space-y-2">
+            <p>
+              <strong>If showing "No active account":</strong>
+            </p>
+            <ul className="list-disc ml-5 space-y-1">
+              <li>Make sure MetaMask extension is installed and unlocked</li>
+              <li>Try refreshing the page after unlocking MetaMask</li>
+              <li>Click "Connect Wallet" to request permission</li>
+              <li>
+                Check if this site is connected in MetaMask → Connected Sites
+              </li>
+            </ul>
+            <p className="mt-3">
+              <strong>Common Issues:</strong>
+            </p>
+            <ul className="list-disc ml-5 space-y-1">
+              <li>MetaMask is locked → Unlock with password</li>
+              <li>No accounts in MetaMask → Create or import an account</li>
+              <li>Browser blocking → Allow MetaMask popup</li>
+              <li>Wrong network → Switch to Polygon Amoy testnet</li>
+            </ul>
+          </div>
+        </div>
+
         {/* Wallet Status */}
         <div className="bg-white rounded-lg shadow p-6 mb-6">
           <h2 className="text-xl font-semibold mb-4">Wallet Status</h2>
@@ -274,6 +348,37 @@ const WalletDebugPage: React.FC = () => {
         <div className="bg-white rounded-lg shadow p-6 mb-6">
           <h2 className="text-xl font-semibold mb-4">Actions</h2>
           <div className="space-y-3">
+            <button
+              onClick={async () => {
+                addLog("🔍 Manual MetaMask Detection...");
+                if (typeof window !== "undefined") {
+                  addLog(`🌐 Window object: ${typeof window}`);
+                  addLog(`🦊 Window.ethereum: ${typeof window.ethereum}`);
+                  if (window.ethereum) {
+                    addLog(`✅ MetaMask provider found`);
+                    addLog(
+                      `🔧 Provider methods: ${Object.keys(window.ethereum).join(
+                        ", "
+                      )}`
+                    );
+                    try {
+                      const isMetaMask = window.ethereum.isMetaMask;
+                      addLog(`🦊 Is MetaMask: ${isMetaMask}`);
+                    } catch (e) {
+                      addLog(`❌ Error checking isMetaMask: ${e}`);
+                    }
+                  } else {
+                    addLog(`❌ No ethereum provider found`);
+                  }
+                } else {
+                  addLog(`❌ Window object not available`);
+                }
+              }}
+              className="w-full px-4 py-2 bg-gray-600 text-white rounded hover:bg-gray-700"
+            >
+              🔍 Check MetaMask Detection
+            </button>
+
             <button
               onClick={connectWallet}
               disabled={!walletState.hasMetaMask}

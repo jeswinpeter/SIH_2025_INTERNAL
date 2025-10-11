@@ -1,5 +1,6 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers } from "ethers";
+import hre from "hardhat";
 import { CredentialRegistry } from "../typechain-types";
 import { SignerWithAddress } from "@nomicfoundation/hardhat-ethers/signers";
 
@@ -28,9 +29,9 @@ describe("CredentialRegistry", function () {
   };
 
   beforeEach(async function () {
-    [admin, issuer1, issuer2, holder1, holder2, verifier, unauthorized] = await ethers.getSigners();
+    [admin, issuer1, issuer2, holder1, holder2, verifier, unauthorized] = await hre.ethers.getSigners();
 
-    const CredentialRegistryFactory = await ethers.getContractFactory("CredentialRegistry");
+    const CredentialRegistryFactory = await hre.ethers.getContractFactory("CredentialRegistry");
     credentialRegistry = (await CredentialRegistryFactory.deploy()) as unknown as CredentialRegistry;
     await credentialRegistry.waitForDeployment();
   });
