@@ -1,26 +1,66 @@
-node_modules
-.env
+# Dependencies
+node_modules/
+*/node_modules/
 
-# Hardhat files
-/cache
+# Environment files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Build outputs
+/build
+/dist
+*/build/
+*/dist/
 /artifacts
+/cache
 
 # TypeChain files
 /typechain
 /typechain-types
 
-# solidity-coverage files
+# Test data and coverage
 /coverage
 /coverage.json
-
-# Hardhat Ignition default folder for deployments against a local node
-ignition/deployments/chain-31337
-
-# Development logs
 *.log
 logs/
 server.log
+*/logs/
+*/server.log
 
-# Test files (optional - can remove this line to track tests)
-test-*.js
-test-*.ts
+# Database files (keep structure, ignore data)
+*.db
+*.sqlite
+*/prisma/*.db
+*/prisma/*.sqlite
+*/prisma/dev.db
+
+# Hardhat Ignition deployments
+ignition/deployments/chain-31337
+
+# IDE and editor files
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Backup files
+*.backup
+*.bak
+*.tmp
+
+# Runtime files
+*.pid
+*.seed
+*.pid.lock

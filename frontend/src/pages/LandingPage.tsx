@@ -238,7 +238,9 @@ const LandingPage: React.FC = () => {
                 Ready to issue digital credentials?
               </h2>
               <p className="mt-3 max-w-3xl text-lg text-gray-500">
-                Join our platform as an institution and start issuing verifiable digital credentials to your students. Secure, trusted, and blockchain-verified.
+                Join our platform as an institution and start issuing verifiable
+                digital credentials to your students. Secure, trusted, and
+                blockchain-verified.
               </p>
               <div className="mt-8 sm:flex">
                 <div className="rounded-md shadow">
@@ -262,11 +264,15 @@ const LandingPage: React.FC = () => {
             </div>
             <div className="mt-8 lg:mt-0">
               <div className="bg-white rounded-lg shadow-lg p-6">
-                <h3 className="text-lg font-medium text-gray-900 mb-4">Benefits for Institutions</h3>
+                <h3 className="text-lg font-medium text-gray-900 mb-4">
+                  Benefits for Institutions
+                </h3>
                 <ul className="space-y-3">
                   <li className="flex items-center">
                     <CheckCircle className="h-5 w-5 text-green-500 mr-3" />
-                    <span className="text-gray-700">Blockchain-secured credentials</span>
+                    <span className="text-gray-700">
+                      Blockchain-secured credentials
+                    </span>
                   </li>
                   <li className="flex items-center">
                     <CheckCircle className="h-5 w-5 text-green-500 mr-3" />

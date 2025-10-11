@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Building,
   Mail,
@@ -11,11 +11,11 @@ import {
   Save,
   ArrowLeft,
   CheckCircle,
-  AlertCircle
-} from 'lucide-react';
-import institutionService from '../services/institution.service';
-import { Institution } from '../types';
-import { toast } from 'react-hot-toast';
+  AlertCircle,
+} from "lucide-react";
+import institutionService from "../services/institution.service";
+import { Institution } from "../types";
+import { toast } from "react-hot-toast";
 
 interface FormData {
   name: string;
@@ -31,13 +31,13 @@ const InstitutionProfilePage: React.FC = () => {
   const navigate = useNavigate();
   const [institution, setInstitution] = useState<Institution | null>(null);
   const [formData, setFormData] = useState<FormData>({
-    name: '',
-    email: '',
-    website: '',
-    description: '',
-    address: '',
-    contactPerson: '',
-    logo: ''
+    name: "",
+    email: "",
+    website: "",
+    description: "",
+    address: "",
+    contactPerson: "",
+    logo: "",
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -51,13 +51,13 @@ const InstitutionProfilePage: React.FC = () => {
   useEffect(() => {
     if (institution) {
       const newFormData = {
-        name: institution.name || '',
-        email: institution.email || '',
-        website: institution.website || '',
-        description: institution.description || '',
-        address: institution.address || '',
-        contactPerson: institution.contactPerson || '',
-        logo: institution.logo || ''
+        name: institution.name || "",
+        email: institution.email || "",
+        website: institution.website || "",
+        description: institution.description || "",
+        address: institution.address || "",
+        contactPerson: institution.contactPerson || "",
+        logo: institution.logo || "",
       };
       setFormData(newFormData);
     }
@@ -69,8 +69,8 @@ const InstitutionProfilePage: React.FC = () => {
       const profileData = await institutionService.getProfile();
       setInstitution(profileData);
     } catch (error: any) {
-      console.error('Failed to load profile:', error);
-      toast.error('Failed to load profile');
+      console.error("Failed to load profile:", error);
+      toast.error("Failed to load profile");
     } finally {
       setLoading(false);
     }
@@ -80,56 +80,65 @@ const InstitutionProfilePage: React.FC = () => {
     const newErrors: Partial<FormData> = {};
 
     if (!formData.name.trim()) {
-      newErrors.name = 'Institution name is required';
+      newErrors.name = "Institution name is required";
     }
 
     if (!formData.email.trim()) {
-      newErrors.email = 'Email is required';
+      newErrors.email = "Email is required";
     } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      newErrors.email = 'Email is invalid';
+      newErrors.email = "Email is invalid";
     }
 
     if (!formData.contactPerson.trim()) {
-      newErrors.contactPerson = 'Contact person is required';
+      newErrors.contactPerson = "Contact person is required";
     }
 
     if (formData.website && !/^https?:\/\/.+/.test(formData.website)) {
-      newErrors.website = 'Website must be a valid URL (include http:// or https://)';
+      newErrors.website =
+        "Website must be a valid URL (include http:// or https://)";
     }
 
-    if (formData.logo && !/^https?:\/\/.+\.(jpg|jpeg|png|gif|svg)$/i.test(formData.logo)) {
-      newErrors.logo = 'Logo must be a valid image URL';
+    if (
+      formData.logo &&
+      !/^https?:\/\/.+\.(jpg|jpeg|png|gif|svg)$/i.test(formData.logo)
+    ) {
+      newErrors.logo = "Logo must be a valid image URL";
     }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleInputChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
     const { name, value } = e.target;
-    setFormData(prev => {
+    setFormData((prev) => {
       const newData = { ...prev, [name]: value };
-      setHasChanges(JSON.stringify(newData) !== JSON.stringify({
-        name: institution?.name || '',
-        email: institution?.email || '',
-        website: institution?.website || '',
-        description: institution?.description || '',
-        address: institution?.address || '',
-        contactPerson: institution?.contactPerson || '',
-        logo: institution?.logo || ''
-      }));
+      setHasChanges(
+        JSON.stringify(newData) !==
+          JSON.stringify({
+            name: institution?.name || "",
+            email: institution?.email || "",
+            website: institution?.website || "",
+            description: institution?.description || "",
+            address: institution?.address || "",
+            contactPerson: institution?.contactPerson || "",
+            logo: institution?.logo || "",
+          })
+      );
       return newData;
     });
-    
+
     // Clear error when user starts typing
     if (errors[name as keyof FormData]) {
-      setErrors(prev => ({ ...prev, [name]: undefined }));
+      setErrors((prev) => ({ ...prev, [name]: undefined }));
     }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!validateForm()) {
       return;
     }
@@ -138,28 +147,36 @@ const InstitutionProfilePage: React.FC = () => {
     try {
       // Prepare data for submission, only include changed fields
       const updateData: Partial<Institution> = {};
-      
+
       if (formData.name !== institution?.name) updateData.name = formData.name;
-      if (formData.email !== institution?.email) updateData.email = formData.email;
-      if (formData.website !== institution?.website) updateData.website = formData.website || undefined;
-      if (formData.description !== institution?.description) updateData.description = formData.description || undefined;
-      if (formData.address !== institution?.address) updateData.address = formData.address || undefined;
-      if (formData.contactPerson !== institution?.contactPerson) updateData.contactPerson = formData.contactPerson;
-      if (formData.logo !== institution?.logo) updateData.logo = formData.logo || undefined;
+      if (formData.email !== institution?.email)
+        updateData.email = formData.email;
+      if (formData.website !== institution?.website)
+        updateData.website = formData.website || undefined;
+      if (formData.description !== institution?.description)
+        updateData.description = formData.description || undefined;
+      if (formData.address !== institution?.address)
+        updateData.address = formData.address || undefined;
+      if (formData.contactPerson !== institution?.contactPerson)
+        updateData.contactPerson = formData.contactPerson;
+      if (formData.logo !== institution?.logo)
+        updateData.logo = formData.logo || undefined;
 
       if (Object.keys(updateData).length === 0) {
-        toast.success('No changes to save');
+        toast.success("No changes to save");
         return;
       }
 
-      const updatedInstitution = await institutionService.updateProfile(updateData);
+      const updatedInstitution = await institutionService.updateProfile(
+        updateData
+      );
       setInstitution(updatedInstitution);
       setHasChanges(false);
-      
-      toast.success('Profile updated successfully!');
+
+      toast.success("Profile updated successfully!");
     } catch (error: any) {
-      console.error('Update profile error:', error);
-      toast.error(error.message || 'Failed to update profile');
+      console.error("Update profile error:", error);
+      toast.error(error.message || "Failed to update profile");
     } finally {
       setSaving(false);
     }
@@ -168,12 +185,12 @@ const InstitutionProfilePage: React.FC = () => {
   const handleRequestAuthorization = async () => {
     try {
       await institutionService.requestAuthorization();
-      toast.success('Authorization requested successfully!');
+      toast.success("Authorization requested successfully!");
       // Reload profile to get updated authorization status
       await loadProfile();
     } catch (error: any) {
-      console.error('Request authorization error:', error);
-      toast.error(error.message || 'Failed to request authorization');
+      console.error("Request authorization error:", error);
+      toast.error(error.message || "Failed to request authorization");
     }
   };
 
@@ -191,7 +208,7 @@ const InstitutionProfilePage: React.FC = () => {
         {/* Header */}
         <div className="mb-6">
           <button
-            onClick={() => navigate('/institution/dashboard')}
+            onClick={() => navigate("/institution/dashboard")}
             className="inline-flex items-center text-sm text-gray-600 hover:text-gray-900 mb-4"
           >
             <ArrowLeft className="h-4 w-4 mr-1" />
@@ -199,8 +216,12 @@ const InstitutionProfilePage: React.FC = () => {
           </button>
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">Institution Profile</h1>
-              <p className="text-gray-600">Manage your institution information and settings</p>
+              <h1 className="text-3xl font-bold text-gray-900">
+                Institution Profile
+              </h1>
+              <p className="text-gray-600">
+                Manage your institution information and settings
+              </p>
             </div>
             <div className="flex items-center space-x-2">
               {institution?.isAuthorized ? (
@@ -232,7 +253,7 @@ const InstitutionProfilePage: React.FC = () => {
                   className="h-12 w-12 rounded-lg object-cover mr-4"
                   onError={(e) => {
                     const target = e.target as HTMLImageElement;
-                    target.style.display = 'none';
+                    target.style.display = "none";
                   }}
                 />
               ) : (
@@ -241,7 +262,9 @@ const InstitutionProfilePage: React.FC = () => {
                 </div>
               )}
               <div>
-                <h2 className="text-xl font-semibold text-gray-900">{formData.name || 'Institution Name'}</h2>
+                <h2 className="text-xl font-semibold text-gray-900">
+                  {formData.name || "Institution Name"}
+                </h2>
                 <p className="text-gray-600">{formData.email}</p>
               </div>
             </div>
@@ -251,11 +274,16 @@ const InstitutionProfilePage: React.FC = () => {
           <form onSubmit={handleSubmit} className="p-6 space-y-6">
             {/* Basic Information */}
             <div className="space-y-4">
-              <h3 className="text-lg font-medium text-gray-900">Basic Information</h3>
-              
+              <h3 className="text-lg font-medium text-gray-900">
+                Basic Information
+              </h3>
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label
+                    htmlFor="name"
+                    className="block text-sm font-medium text-gray-700 mb-2"
+                  >
                     Institution Name *
                   </label>
                   <div className="relative">
@@ -267,16 +295,21 @@ const InstitutionProfilePage: React.FC = () => {
                       value={formData.name}
                       onChange={handleInputChange}
                       className={`block w-full pl-10 pr-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-                        errors.name ? 'border-red-300' : 'border-gray-300'
+                        errors.name ? "border-red-300" : "border-gray-300"
                       }`}
                       placeholder="Enter institution name"
                     />
                   </div>
-                  {errors.name && <p className="mt-1 text-sm text-red-600">{errors.name}</p>}
+                  {errors.name && (
+                    <p className="mt-1 text-sm text-red-600">{errors.name}</p>
+                  )}
                 </div>
 
                 <div>
-                  <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label
+                    htmlFor="email"
+                    className="block text-sm font-medium text-gray-700 mb-2"
+                  >
                     Email Address *
                   </label>
                   <div className="relative">
@@ -288,16 +321,21 @@ const InstitutionProfilePage: React.FC = () => {
                       value={formData.email}
                       onChange={handleInputChange}
                       className={`block w-full pl-10 pr-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-                        errors.email ? 'border-red-300' : 'border-gray-300'
+                        errors.email ? "border-red-300" : "border-gray-300"
                       }`}
                       placeholder="institution@example.com"
                     />
                   </div>
-                  {errors.email && <p className="mt-1 text-sm text-red-600">{errors.email}</p>}
+                  {errors.email && (
+                    <p className="mt-1 text-sm text-red-600">{errors.email}</p>
+                  )}
                 </div>
 
                 <div>
-                  <label htmlFor="contactPerson" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label
+                    htmlFor="contactPerson"
+                    className="block text-sm font-medium text-gray-700 mb-2"
+                  >
                     Contact Person *
                   </label>
                   <div className="relative">
@@ -309,16 +347,25 @@ const InstitutionProfilePage: React.FC = () => {
                       value={formData.contactPerson}
                       onChange={handleInputChange}
                       className={`block w-full pl-10 pr-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-                        errors.contactPerson ? 'border-red-300' : 'border-gray-300'
+                        errors.contactPerson
+                          ? "border-red-300"
+                          : "border-gray-300"
                       }`}
                       placeholder="Primary contact person"
                     />
                   </div>
-                  {errors.contactPerson && <p className="mt-1 text-sm text-red-600">{errors.contactPerson}</p>}
+                  {errors.contactPerson && (
+                    <p className="mt-1 text-sm text-red-600">
+                      {errors.contactPerson}
+                    </p>
+                  )}
                 </div>
 
                 <div>
-                  <label htmlFor="website" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label
+                    htmlFor="website"
+                    className="block text-sm font-medium text-gray-700 mb-2"
+                  >
                     Website
                   </label>
                   <div className="relative">
@@ -330,16 +377,23 @@ const InstitutionProfilePage: React.FC = () => {
                       value={formData.website}
                       onChange={handleInputChange}
                       className={`block w-full pl-10 pr-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-                        errors.website ? 'border-red-300' : 'border-gray-300'
+                        errors.website ? "border-red-300" : "border-gray-300"
                       }`}
                       placeholder="https://www.yourwebsite.com"
                     />
                   </div>
-                  {errors.website && <p className="mt-1 text-sm text-red-600">{errors.website}</p>}
+                  {errors.website && (
+                    <p className="mt-1 text-sm text-red-600">
+                      {errors.website}
+                    </p>
+                  )}
                 </div>
 
                 <div className="md:col-span-2">
-                  <label htmlFor="address" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label
+                    htmlFor="address"
+                    className="block text-sm font-medium text-gray-700 mb-2"
+                  >
                     Address
                   </label>
                   <div className="relative">
@@ -360,10 +414,15 @@ const InstitutionProfilePage: React.FC = () => {
 
             {/* Additional Information */}
             <div className="space-y-4">
-              <h3 className="text-lg font-medium text-gray-900">Additional Information</h3>
-              
+              <h3 className="text-lg font-medium text-gray-900">
+                Additional Information
+              </h3>
+
               <div>
-                <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-2">
+                <label
+                  htmlFor="description"
+                  className="block text-sm font-medium text-gray-700 mb-2"
+                >
                   Description
                 </label>
                 <div className="relative">
@@ -381,7 +440,10 @@ const InstitutionProfilePage: React.FC = () => {
               </div>
 
               <div>
-                <label htmlFor="logo" className="block text-sm font-medium text-gray-700 mb-2">
+                <label
+                  htmlFor="logo"
+                  className="block text-sm font-medium text-gray-700 mb-2"
+                >
                   Logo URL
                 </label>
                 <div className="relative">
@@ -393,19 +455,23 @@ const InstitutionProfilePage: React.FC = () => {
                     value={formData.logo}
                     onChange={handleInputChange}
                     className={`block w-full pl-10 pr-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-                      errors.logo ? 'border-red-300' : 'border-gray-300'
+                      errors.logo ? "border-red-300" : "border-gray-300"
                     }`}
                     placeholder="https://example.com/logo.png"
                   />
                 </div>
-                {errors.logo && <p className="mt-1 text-sm text-red-600">{errors.logo}</p>}
+                {errors.logo && (
+                  <p className="mt-1 text-sm text-red-600">{errors.logo}</p>
+                )}
               </div>
             </div>
 
             {/* Institution Stats */}
             {institution && (
               <div className="space-y-4">
-                <h3 className="text-lg font-medium text-gray-900">Institution Information</h3>
+                <h3 className="text-lg font-medium text-gray-900">
+                  Institution Information
+                </h3>
                 <div className="bg-gray-50 rounded-lg p-4">
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
                     <div>
@@ -416,14 +482,21 @@ const InstitutionProfilePage: React.FC = () => {
                     </div>
                     <div>
                       <p className="text-gray-600">Authorization Status</p>
-                      <p className={`font-medium ${institution.isAuthorized ? 'text-green-600' : 'text-orange-600'}`}>
-                        {institution.isAuthorized ? 'Authorized' : 'Pending'}
+                      <p
+                        className={`font-medium ${
+                          institution.isAuthorized
+                            ? "text-green-600"
+                            : "text-orange-600"
+                        }`}
+                      >
+                        {institution.isAuthorized ? "Authorized" : "Pending"}
                       </p>
                     </div>
                     <div>
                       <p className="text-gray-600">Wallet Address</p>
                       <p className="font-mono text-xs">
-                        {institution.walletAddress.slice(0, 6)}...{institution.walletAddress.slice(-4)}
+                        {institution.walletAddress.slice(0, 6)}...
+                        {institution.walletAddress.slice(-4)}
                       </p>
                     </div>
                   </div>
@@ -435,7 +508,7 @@ const InstitutionProfilePage: React.FC = () => {
             <div className="flex justify-end space-x-3 pt-6 border-t border-gray-200">
               <button
                 type="button"
-                onClick={() => navigate('/institution/dashboard')}
+                onClick={() => navigate("/institution/dashboard")}
                 className="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
               >
                 Cancel

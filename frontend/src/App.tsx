@@ -44,36 +44,54 @@ function App() {
                 <Route path="/credentials" element={<MyCredentialsPage />} />
                 <Route path="/verify" element={<VerifyPage />} />
                 <Route path="/wallet-debug" element={<WalletDebugPage />} />
-                
+
                 {/* Institution Routes */}
-                <Route path="/institution/register" element={<EnhancedInstitutionRegistrationPage />} />
-                <Route path="/institution/dashboard" element={<InstitutionDashboard />} />
-                <Route path="/institution/profile" element={<InstitutionProfilePage />} />
-                <Route path="/institution/issue-credential" element={<IssueCredentialPage />} />
-                <Route path="/institution/issued-credentials" element={<IssuedCredentialsPage />} />
-                <Route path="/institution/verification-status" element={<VerificationStatusPage />} />
+                <Route
+                  path="/institution/register"
+                  element={<EnhancedInstitutionRegistrationPage />}
+                />
+                <Route
+                  path="/institution/dashboard"
+                  element={<InstitutionDashboard />}
+                />
+                <Route
+                  path="/institution/profile"
+                  element={<InstitutionProfilePage />}
+                />
+                <Route
+                  path="/institution/issue-credential"
+                  element={<IssueCredentialPage />}
+                />
+                <Route
+                  path="/institution/issued-credentials"
+                  element={<IssuedCredentialsPage />}
+                />
+                <Route
+                  path="/institution/verification-status"
+                  element={<VerificationStatusPage />}
+                />
               </Routes>
             </main>
-            <Toaster 
+            <Toaster
               position="top-right"
               toastOptions={{
                 duration: 4000,
                 style: {
-                  background: '#363636',
-                  color: '#fff',
+                  background: "#363636",
+                  color: "#fff",
                 },
                 success: {
                   duration: 3000,
                   style: {
-                    background: '#10B981',
-                    color: '#fff',
+                    background: "#10B981",
+                    color: "#fff",
                   },
                 },
                 error: {
                   duration: 5000,
                   style: {
-                    background: '#EF4444',
-                    color: '#fff',
+                    background: "#EF4444",
+                    color: "#fff",
                   },
                 },
               }}

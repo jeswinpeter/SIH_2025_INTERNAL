@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Award,
   Eye,
@@ -14,10 +14,10 @@ import {
   Plus,
   CheckCircle,
   XCircle,
-  Clock
-} from 'lucide-react';
-import institutionService from '../services/institution.service';
-import { toast } from 'react-hot-toast';
+  Clock,
+} from "lucide-react";
+import institutionService from "../services/institution.service";
+import { toast } from "react-hot-toast";
 
 interface IssuedCredential {
   id: string;
@@ -41,8 +41,8 @@ const IssuedCredentialsPage: React.FC = () => {
   const [credentials, setCredentials] = useState<IssuedCredential[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [filterType, setFilterType] = useState('');
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filterType, setFilterType] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalCredentials, setTotalCredentials] = useState(0);
@@ -57,15 +57,15 @@ const IssuedCredentialsPage: React.FC = () => {
       const response = await institutionService.getIssuedCredentials({
         page: currentPage,
         limit: 10,
-        credentialType: filterType || undefined
+        credentialType: filterType || undefined,
       });
 
       setCredentials(response.credentials);
       setTotalPages(response.pagination?.totalPages || 1);
       setTotalCredentials(response.pagination?.total || 0);
     } catch (error: any) {
-      console.error('Failed to load credentials:', error);
-      toast.error('Failed to load credentials');
+      console.error("Failed to load credentials:", error);
+      toast.error("Failed to load credentials");
     } finally {
       setLoading(false);
     }
@@ -75,15 +75,15 @@ const IssuedCredentialsPage: React.FC = () => {
     setRefreshing(true);
     await loadCredentials();
     setRefreshing(false);
-    toast.success('Credentials refreshed');
+    toast.success("Credentials refreshed");
   };
 
-  const filteredCredentials = credentials.filter(credential => {
+  const filteredCredentials = credentials.filter((credential) => {
     const searchLower = searchTerm.toLowerCase();
-    const studentName = credential.metadata?.student?.name?.toLowerCase() || '';
-    const credentialTitle = credential.metadata?.title?.toLowerCase() || '';
-    const courseName = credential.metadata?.course?.name?.toLowerCase() || '';
-    
+    const studentName = credential.metadata?.student?.name?.toLowerCase() || "";
+    const credentialTitle = credential.metadata?.title?.toLowerCase() || "";
+    const courseName = credential.metadata?.course?.name?.toLowerCase() || "";
+
     return (
       studentName.includes(searchLower) ||
       credentialTitle.includes(searchLower) ||
@@ -101,7 +101,7 @@ const IssuedCredentialsPage: React.FC = () => {
         </span>
       );
     }
-    
+
     if (credential.blockchainTxHash) {
       return (
         <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
@@ -110,7 +110,7 @@ const IssuedCredentialsPage: React.FC = () => {
         </span>
       );
     }
-    
+
     return (
       <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
         <Clock className="h-3 w-3 mr-1" />
@@ -120,10 +120,10 @@ const IssuedCredentialsPage: React.FC = () => {
   };
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric'
+    return new Date(dateString).toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
     });
   };
 
@@ -135,7 +135,7 @@ const IssuedCredentialsPage: React.FC = () => {
   const handleViewOnBlockchain = (txHash: string) => {
     // Open blockchain explorer in new tab
     const explorerUrl = `https://etherscan.io/tx/${txHash}`;
-    window.open(explorerUrl, '_blank');
+    window.open(explorerUrl, "_blank");
   };
 
   if (loading) {
@@ -155,7 +155,9 @@ const IssuedCredentialsPage: React.FC = () => {
             <div className="flex items-center">
               <Award className="h-8 w-8 text-blue-600 mr-3" />
               <div>
-                <h1 className="text-2xl font-bold text-gray-900">Issued Credentials</h1>
+                <h1 className="text-2xl font-bold text-gray-900">
+                  Issued Credentials
+                </h1>
                 <p className="text-gray-600">
                   {totalCredentials} credentials issued
                 </p>
@@ -167,11 +169,13 @@ const IssuedCredentialsPage: React.FC = () => {
                 disabled={refreshing}
                 className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50"
               >
-                <RefreshCw className={`h-4 w-4 mr-2 ${refreshing ? 'animate-spin' : ''}`} />
+                <RefreshCw
+                  className={`h-4 w-4 mr-2 ${refreshing ? "animate-spin" : ""}`}
+                />
                 Refresh
               </button>
               <button
-                onClick={() => navigate('/institution/issue-credential')}
+                onClick={() => navigate("/institution/issue-credential")}
                 className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700"
               >
                 <Plus className="h-4 w-4 mr-2" />
@@ -225,16 +229,17 @@ const IssuedCredentialsPage: React.FC = () => {
         {filteredCredentials.length === 0 ? (
           <div className="bg-white rounded-lg shadow p-12 text-center">
             <Award className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-lg font-medium text-gray-900 mb-2">No credentials found</h3>
+            <h3 className="text-lg font-medium text-gray-900 mb-2">
+              No credentials found
+            </h3>
             <p className="text-gray-600 mb-6">
-              {searchTerm || filterType 
+              {searchTerm || filterType
                 ? "No credentials match your search criteria."
-                : "You haven't issued any credentials yet."
-              }
+                : "You haven't issued any credentials yet."}
             </p>
             {!searchTerm && !filterType && (
               <button
-                onClick={() => navigate('/institution/issue-credential')}
+                onClick={() => navigate("/institution/issue-credential")}
                 className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700"
               >
                 <Plus className="h-4 w-4 mr-2" />
@@ -245,54 +250,60 @@ const IssuedCredentialsPage: React.FC = () => {
         ) : (
           <div className="space-y-4">
             {filteredCredentials.map((credential) => (
-              <div key={credential.id} className="bg-white rounded-lg shadow p-6">
+              <div
+                key={credential.id}
+                className="bg-white rounded-lg shadow p-6"
+              >
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
                     <div className="flex items-center space-x-3 mb-3">
                       <h3 className="text-lg font-medium text-gray-900">
-                        {credential.metadata?.title || 'Untitled Credential'}
+                        {credential.metadata?.title || "Untitled Credential"}
                       </h3>
                       {getStatusBadge(credential)}
                     </div>
-                    
+
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-sm text-gray-600">
                       <div className="flex items-center">
                         <User className="h-4 w-4 mr-2 text-gray-400" />
                         <span>
-                          {credential.metadata?.student?.name || 
-                           credential.holder?.profile?.firstName + ' ' + credential.holder?.profile?.lastName ||
-                           'Unknown Student'}
+                          {credential.metadata?.student?.name ||
+                            credential.holder?.profile?.firstName +
+                              " " +
+                              credential.holder?.profile?.lastName ||
+                            "Unknown Student"}
                         </span>
                       </div>
-                      
+
                       {credential.metadata?.student?.email && (
                         <div className="flex items-center">
                           <Mail className="h-4 w-4 mr-2 text-gray-400" />
                           <span>{credential.metadata.student.email}</span>
                         </div>
                       )}
-                      
+
                       {credential.metadata?.course?.name && (
                         <div className="flex items-center">
                           <BookOpen className="h-4 w-4 mr-2 text-gray-400" />
                           <span>{credential.metadata.course.name}</span>
                         </div>
                       )}
-                      
+
                       <div className="flex items-center">
                         <Calendar className="h-4 w-4 mr-2 text-gray-400" />
                         <span>Issued {formatDate(credential.createdAt)}</span>
                       </div>
-                      
+
                       <div className="flex items-center md:col-span-2">
                         <User className="h-4 w-4 mr-2 text-gray-400" />
                         <span className="font-mono text-xs">
-                          {credential.holderAddress.slice(0, 6)}...{credential.holderAddress.slice(-4)}
+                          {credential.holderAddress.slice(0, 6)}...
+                          {credential.holderAddress.slice(-4)}
                         </span>
                       </div>
                     </div>
                   </div>
-                  
+
                   <div className="flex space-x-2 ml-4">
                     <button
                       onClick={() => handleViewCredential(credential)}
@@ -301,10 +312,12 @@ const IssuedCredentialsPage: React.FC = () => {
                       <Eye className="h-4 w-4 mr-1" />
                       View
                     </button>
-                    
+
                     {credential.blockchainTxHash && (
                       <button
-                        onClick={() => handleViewOnBlockchain(credential.blockchainTxHash!)}
+                        onClick={() =>
+                          handleViewOnBlockchain(credential.blockchainTxHash!)
+                        }
                         className="inline-flex items-center px-3 py-2 border border-blue-300 rounded-md shadow-sm text-sm font-medium text-blue-700 bg-blue-50 hover:bg-blue-100"
                       >
                         <ExternalLink className="h-4 w-4 mr-1" />
@@ -313,10 +326,12 @@ const IssuedCredentialsPage: React.FC = () => {
                     )}
                   </div>
                 </div>
-                
+
                 {credential.metadata?.description && (
                   <div className="mt-3 pt-3 border-t border-gray-200">
-                    <p className="text-sm text-gray-600">{credential.metadata.description}</p>
+                    <p className="text-sm text-gray-600">
+                      {credential.metadata.description}
+                    </p>
                   </div>
                 )}
               </div>
@@ -333,14 +348,18 @@ const IssuedCredentialsPage: React.FC = () => {
               </div>
               <div className="flex space-x-2">
                 <button
-                  onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+                  onClick={() =>
+                    setCurrentPage((prev) => Math.max(prev - 1, 1))
+                  }
                   disabled={currentPage === 1}
                   className="px-3 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Previous
                 </button>
                 <button
-                  onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+                  onClick={() =>
+                    setCurrentPage((prev) => Math.min(prev + 1, totalPages))
+                  }
                   disabled={currentPage === totalPages}
                   className="px-3 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
                 >

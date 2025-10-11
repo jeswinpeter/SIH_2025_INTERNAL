@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Award,
   User,
@@ -9,10 +9,10 @@ import {
   GraduationCap,
   BookOpen,
   Trophy,
-  Send
-} from 'lucide-react';
-import institutionService from '../services/institution.service';
-import { toast } from 'react-hot-toast';
+  Send,
+} from "lucide-react";
+import institutionService from "../services/institution.service";
+import { toast } from "react-hot-toast";
 
 interface CredentialFormData {
   holderAddress: string;
@@ -31,102 +31,111 @@ interface CredentialFormData {
 }
 
 const CREDENTIAL_TYPES = [
-  { value: 'degree', label: 'Degree Certificate', icon: GraduationCap },
-  { value: 'diploma', label: 'Diploma', icon: Award },
-  { value: 'certificate', label: 'Course Certificate', icon: BookOpen },
-  { value: 'skill', label: 'Skill Certification', icon: Trophy },
-  { value: 'other', label: 'Other', icon: Award }
+  { value: "degree", label: "Degree Certificate", icon: GraduationCap },
+  { value: "diploma", label: "Diploma", icon: Award },
+  { value: "certificate", label: "Course Certificate", icon: BookOpen },
+  { value: "skill", label: "Skill Certification", icon: Trophy },
+  { value: "other", label: "Other", icon: Award },
 ];
 
 const IssueCredentialPage: React.FC = () => {
   const navigate = useNavigate();
   const [formData, setFormData] = useState<CredentialFormData>({
-    holderAddress: '',
-    credentialType: '',
-    title: '',
-    description: '',
-    studentName: '',
-    studentEmail: '',
-    courseName: '',
-    courseCode: '',
-    completionDate: '',
-    grade: '',
-    credits: '',
+    holderAddress: "",
+    credentialType: "",
+    title: "",
+    description: "",
+    studentName: "",
+    studentEmail: "",
+    courseName: "",
+    courseCode: "",
+    completionDate: "",
+    grade: "",
+    credits: "",
     skillsLearned: [],
-    additionalNotes: ''
+    additionalNotes: "",
   });
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Partial<CredentialFormData>>({});
-  const [skillInput, setSkillInput] = useState('');
+  const [skillInput, setSkillInput] = useState("");
 
   const validateForm = (): boolean => {
     const newErrors: Partial<CredentialFormData> = {};
 
     if (!formData.holderAddress.trim()) {
-      newErrors.holderAddress = 'Wallet address is required';
+      newErrors.holderAddress = "Wallet address is required";
     } else if (!/^0x[a-fA-F0-9]{40}$/.test(formData.holderAddress)) {
-      newErrors.holderAddress = 'Invalid Ethereum wallet address';
+      newErrors.holderAddress = "Invalid Ethereum wallet address";
     }
 
     if (!formData.credentialType) {
-      newErrors.credentialType = 'Credential type is required';
+      newErrors.credentialType = "Credential type is required";
     }
 
     if (!formData.title.trim()) {
-      newErrors.title = 'Title is required';
+      newErrors.title = "Title is required";
     }
 
     if (!formData.studentName.trim()) {
-      newErrors.studentName = 'Student name is required';
+      newErrors.studentName = "Student name is required";
     }
 
     if (!formData.studentEmail.trim()) {
-      newErrors.studentEmail = 'Student email is required';
+      newErrors.studentEmail = "Student email is required";
     } else if (!/\S+@\S+\.\S+/.test(formData.studentEmail)) {
-      newErrors.studentEmail = 'Invalid email address';
+      newErrors.studentEmail = "Invalid email address";
     }
 
     if (!formData.courseName.trim()) {
-      newErrors.courseName = 'Course name is required';
+      newErrors.courseName = "Course name is required";
     }
 
     if (!formData.completionDate) {
-      newErrors.completionDate = 'Completion date is required';
+      newErrors.completionDate = "Completion date is required";
     }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+  const handleInputChange = (
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >
+  ) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
-    
+    setFormData((prev) => ({ ...prev, [name]: value }));
+
     // Clear error when user starts typing
     if (errors[name as keyof CredentialFormData]) {
-      setErrors(prev => ({ ...prev, [name]: undefined }));
+      setErrors((prev) => ({ ...prev, [name]: undefined }));
     }
   };
 
   const handleAddSkill = () => {
-    if (skillInput.trim() && !formData.skillsLearned.includes(skillInput.trim())) {
-      setFormData(prev => ({
+    if (
+      skillInput.trim() &&
+      !formData.skillsLearned.includes(skillInput.trim())
+    ) {
+      setFormData((prev) => ({
         ...prev,
-        skillsLearned: [...prev.skillsLearned, skillInput.trim()]
+        skillsLearned: [...prev.skillsLearned, skillInput.trim()],
       }));
-      setSkillInput('');
+      setSkillInput("");
     }
   };
 
   const handleRemoveSkill = (skillToRemove: string) => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      skillsLearned: prev.skillsLearned.filter(skill => skill !== skillToRemove)
+      skillsLearned: prev.skillsLearned.filter(
+        (skill) => skill !== skillToRemove
+      ),
     }));
   };
 
   const handleSkillKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') {
+    if (e.key === "Enter") {
       e.preventDefault();
       handleAddSkill();
     }
@@ -134,7 +143,7 @@ const IssueCredentialPage: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!validateForm()) {
       return;
     }
@@ -147,36 +156,38 @@ const IssueCredentialPage: React.FC = () => {
         description: formData.description,
         student: {
           name: formData.studentName,
-          email: formData.studentEmail
+          email: formData.studentEmail,
         },
         course: {
           name: formData.courseName,
           code: formData.courseCode,
           completionDate: formData.completionDate,
           grade: formData.grade,
-          credits: formData.credits ? parseInt(formData.credits) : undefined
+          credits: formData.credits ? parseInt(formData.credits) : undefined,
         },
         skills: formData.skillsLearned,
         additionalNotes: formData.additionalNotes,
-        issuedAt: new Date().toISOString()
+        issuedAt: new Date().toISOString(),
       };
 
       await institutionService.issueCredential({
         holderAddress: formData.holderAddress,
-        metadata: credentialMetadata
+        metadata: credentialMetadata,
       });
-      
-      toast.success('Credential issued successfully!');
-      navigate('/institution/issued-credentials');
+
+      toast.success("Credential issued successfully!");
+      navigate("/institution/issued-credentials");
     } catch (error: any) {
-      console.error('Issue credential error:', error);
-      toast.error(error.message || 'Failed to issue credential');
+      console.error("Issue credential error:", error);
+      toast.error(error.message || "Failed to issue credential");
     } finally {
       setLoading(false);
     }
   };
 
-  const selectedType = CREDENTIAL_TYPES.find(type => type.value === formData.credentialType);
+  const selectedType = CREDENTIAL_TYPES.find(
+    (type) => type.value === formData.credentialType
+  );
 
   return (
     <div className="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
@@ -187,8 +198,12 @@ const IssueCredentialPage: React.FC = () => {
             <div className="flex items-center">
               <Award className="h-6 w-6 text-blue-600 mr-3" />
               <div>
-                <h1 className="text-2xl font-bold text-gray-900">Issue New Credential</h1>
-                <p className="text-gray-600">Create a verified digital credential for a student</p>
+                <h1 className="text-2xl font-bold text-gray-900">
+                  Issue New Credential
+                </h1>
+                <p className="text-gray-600">
+                  Create a verified digital credential for a student
+                </p>
               </div>
             </div>
           </div>
@@ -196,7 +211,9 @@ const IssueCredentialPage: React.FC = () => {
           <form onSubmit={handleSubmit} className="p-6 space-y-8">
             {/* Credential Type Selection */}
             <div className="space-y-4">
-              <h2 className="text-lg font-medium text-gray-900">Credential Type</h2>
+              <h2 className="text-lg font-medium text-gray-900">
+                Credential Type
+              </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {CREDENTIAL_TYPES.map((type) => {
                   const IconComponent = type.icon;
@@ -205,8 +222,8 @@ const IssueCredentialPage: React.FC = () => {
                       key={type.value}
                       className={`relative flex items-center p-4 border rounded-lg cursor-pointer hover:bg-gray-50 ${
                         formData.credentialType === type.value
-                          ? 'border-blue-500 bg-blue-50'
-                          : 'border-gray-300'
+                          ? "border-blue-500 bg-blue-50"
+                          : "border-gray-300"
                       }`}
                     >
                       <input
@@ -217,12 +234,20 @@ const IssueCredentialPage: React.FC = () => {
                         onChange={handleInputChange}
                         className="sr-only"
                       />
-                      <IconComponent className={`h-5 w-5 mr-3 ${
-                        formData.credentialType === type.value ? 'text-blue-600' : 'text-gray-400'
-                      }`} />
-                      <span className={`text-sm font-medium ${
-                        formData.credentialType === type.value ? 'text-blue-600' : 'text-gray-900'
-                      }`}>
+                      <IconComponent
+                        className={`h-5 w-5 mr-3 ${
+                          formData.credentialType === type.value
+                            ? "text-blue-600"
+                            : "text-gray-400"
+                        }`}
+                      />
+                      <span
+                        className={`text-sm font-medium ${
+                          formData.credentialType === type.value
+                            ? "text-blue-600"
+                            : "text-gray-900"
+                        }`}
+                      >
                         {type.label}
                       </span>
                     </label>
@@ -236,10 +261,15 @@ const IssueCredentialPage: React.FC = () => {
 
             {/* Student Information */}
             <div className="space-y-4">
-              <h2 className="text-lg font-medium text-gray-900">Student Information</h2>
+              <h2 className="text-lg font-medium text-gray-900">
+                Student Information
+              </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label htmlFor="holderAddress" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label
+                    htmlFor="holderAddress"
+                    className="block text-sm font-medium text-gray-700 mb-2"
+                  >
                     Student Wallet Address *
                   </label>
                   <div className="relative">
@@ -251,18 +281,25 @@ const IssueCredentialPage: React.FC = () => {
                       value={formData.holderAddress}
                       onChange={handleInputChange}
                       className={`block w-full pl-10 pr-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-                        errors.holderAddress ? 'border-red-300' : 'border-gray-300'
+                        errors.holderAddress
+                          ? "border-red-300"
+                          : "border-gray-300"
                       }`}
                       placeholder="0x..."
                     />
                   </div>
                   {errors.holderAddress && (
-                    <p className="mt-1 text-sm text-red-600">{errors.holderAddress}</p>
+                    <p className="mt-1 text-sm text-red-600">
+                      {errors.holderAddress}
+                    </p>
                   )}
                 </div>
 
                 <div>
-                  <label htmlFor="studentName" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label
+                    htmlFor="studentName"
+                    className="block text-sm font-medium text-gray-700 mb-2"
+                  >
                     Student Name *
                   </label>
                   <div className="relative">
@@ -274,18 +311,25 @@ const IssueCredentialPage: React.FC = () => {
                       value={formData.studentName}
                       onChange={handleInputChange}
                       className={`block w-full pl-10 pr-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-                        errors.studentName ? 'border-red-300' : 'border-gray-300'
+                        errors.studentName
+                          ? "border-red-300"
+                          : "border-gray-300"
                       }`}
                       placeholder="John Doe"
                     />
                   </div>
                   {errors.studentName && (
-                    <p className="mt-1 text-sm text-red-600">{errors.studentName}</p>
+                    <p className="mt-1 text-sm text-red-600">
+                      {errors.studentName}
+                    </p>
                   )}
                 </div>
 
                 <div>
-                  <label htmlFor="studentEmail" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label
+                    htmlFor="studentEmail"
+                    className="block text-sm font-medium text-gray-700 mb-2"
+                  >
                     Student Email *
                   </label>
                   <div className="relative">
@@ -297,13 +341,17 @@ const IssueCredentialPage: React.FC = () => {
                       value={formData.studentEmail}
                       onChange={handleInputChange}
                       className={`block w-full pl-10 pr-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-                        errors.studentEmail ? 'border-red-300' : 'border-gray-300'
+                        errors.studentEmail
+                          ? "border-red-300"
+                          : "border-gray-300"
                       }`}
                       placeholder="john@example.com"
                     />
                   </div>
                   {errors.studentEmail && (
-                    <p className="mt-1 text-sm text-red-600">{errors.studentEmail}</p>
+                    <p className="mt-1 text-sm text-red-600">
+                      {errors.studentEmail}
+                    </p>
                   )}
                 </div>
               </div>
@@ -311,10 +359,15 @@ const IssueCredentialPage: React.FC = () => {
 
             {/* Credential Details */}
             <div className="space-y-4">
-              <h2 className="text-lg font-medium text-gray-900">Credential Details</h2>
+              <h2 className="text-lg font-medium text-gray-900">
+                Credential Details
+              </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="md:col-span-2">
-                  <label htmlFor="title" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label
+                    htmlFor="title"
+                    className="block text-sm font-medium text-gray-700 mb-2"
+                  >
                     Credential Title *
                   </label>
                   <div className="relative">
@@ -326,9 +379,13 @@ const IssueCredentialPage: React.FC = () => {
                       value={formData.title}
                       onChange={handleInputChange}
                       className={`block w-full pl-10 pr-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-                        errors.title ? 'border-red-300' : 'border-gray-300'
+                        errors.title ? "border-red-300" : "border-gray-300"
                       }`}
-                      placeholder={selectedType ? `${selectedType.label} in...` : 'Enter credential title'}
+                      placeholder={
+                        selectedType
+                          ? `${selectedType.label} in...`
+                          : "Enter credential title"
+                      }
                     />
                   </div>
                   {errors.title && (
@@ -337,7 +394,10 @@ const IssueCredentialPage: React.FC = () => {
                 </div>
 
                 <div className="md:col-span-2">
-                  <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label
+                    htmlFor="description"
+                    className="block text-sm font-medium text-gray-700 mb-2"
+                  >
                     Description
                   </label>
                   <div className="relative">
@@ -358,10 +418,15 @@ const IssueCredentialPage: React.FC = () => {
 
             {/* Course Information */}
             <div className="space-y-4">
-              <h2 className="text-lg font-medium text-gray-900">Course Information</h2>
+              <h2 className="text-lg font-medium text-gray-900">
+                Course Information
+              </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label htmlFor="courseName" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label
+                    htmlFor="courseName"
+                    className="block text-sm font-medium text-gray-700 mb-2"
+                  >
                     Course Name *
                   </label>
                   <div className="relative">
@@ -373,18 +438,23 @@ const IssueCredentialPage: React.FC = () => {
                       value={formData.courseName}
                       onChange={handleInputChange}
                       className={`block w-full pl-10 pr-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-                        errors.courseName ? 'border-red-300' : 'border-gray-300'
+                        errors.courseName ? "border-red-300" : "border-gray-300"
                       }`}
                       placeholder="Computer Science"
                     />
                   </div>
                   {errors.courseName && (
-                    <p className="mt-1 text-sm text-red-600">{errors.courseName}</p>
+                    <p className="mt-1 text-sm text-red-600">
+                      {errors.courseName}
+                    </p>
                   )}
                 </div>
 
                 <div>
-                  <label htmlFor="courseCode" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label
+                    htmlFor="courseCode"
+                    className="block text-sm font-medium text-gray-700 mb-2"
+                  >
                     Course Code
                   </label>
                   <input
@@ -399,7 +469,10 @@ const IssueCredentialPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label htmlFor="completionDate" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label
+                    htmlFor="completionDate"
+                    className="block text-sm font-medium text-gray-700 mb-2"
+                  >
                     Completion Date *
                   </label>
                   <div className="relative">
@@ -411,17 +484,24 @@ const IssueCredentialPage: React.FC = () => {
                       value={formData.completionDate}
                       onChange={handleInputChange}
                       className={`block w-full pl-10 pr-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-                        errors.completionDate ? 'border-red-300' : 'border-gray-300'
+                        errors.completionDate
+                          ? "border-red-300"
+                          : "border-gray-300"
                       }`}
                     />
                   </div>
                   {errors.completionDate && (
-                    <p className="mt-1 text-sm text-red-600">{errors.completionDate}</p>
+                    <p className="mt-1 text-sm text-red-600">
+                      {errors.completionDate}
+                    </p>
                   )}
                 </div>
 
                 <div>
-                  <label htmlFor="grade" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label
+                    htmlFor="grade"
+                    className="block text-sm font-medium text-gray-700 mb-2"
+                  >
                     Grade/Score
                   </label>
                   <input
@@ -436,7 +516,10 @@ const IssueCredentialPage: React.FC = () => {
                 </div>
 
                 <div className="md:col-span-2">
-                  <label htmlFor="credits" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label
+                    htmlFor="credits"
+                    className="block text-sm font-medium text-gray-700 mb-2"
+                  >
                     Credits
                   </label>
                   <input
@@ -454,7 +537,9 @@ const IssueCredentialPage: React.FC = () => {
 
             {/* Skills */}
             <div className="space-y-4">
-              <h2 className="text-lg font-medium text-gray-900">Skills Learned</h2>
+              <h2 className="text-lg font-medium text-gray-900">
+                Skills Learned
+              </h2>
               <div className="flex space-x-2">
                 <input
                   type="text"
@@ -495,7 +580,10 @@ const IssueCredentialPage: React.FC = () => {
 
             {/* Additional Notes */}
             <div>
-              <label htmlFor="additionalNotes" className="block text-sm font-medium text-gray-700 mb-2">
+              <label
+                htmlFor="additionalNotes"
+                className="block text-sm font-medium text-gray-700 mb-2"
+              >
                 Additional Notes
               </label>
               <textarea
@@ -513,7 +601,7 @@ const IssueCredentialPage: React.FC = () => {
             <div className="flex justify-end space-x-3 pt-6 border-t border-gray-200">
               <button
                 type="button"
-                onClick={() => navigate('/institution/dashboard')}
+                onClick={() => navigate("/institution/dashboard")}
                 className="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
               >
                 Cancel

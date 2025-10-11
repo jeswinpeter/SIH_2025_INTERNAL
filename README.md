@@ -1,153 +1,399 @@
-# SkillMaash: Blockchain-Based Credential Registry
+# 🏆 BlockMaash DApp - Blockchain Credential Registry
 
-A decentralized application (dApp) for secure, tamper-proof issuance, verification, and revocation of skill/academic credentials using blockchain smart contracts.
+A comprehensive decentralized application for secure institutional credential management with advanced verification systems.
 
-## 🎯 Objective
+## 🎯 **Overview**
 
-Build a credential registry that allows:
+BlockMaash is a full-stack web application that enables institutions to issue, manage, and verify digital credentials with blockchain security. The platform features a sophisticated institution verification system, comprehensive credential management, and user-friendly interfaces.
 
-- **Institutions** to issue credentials securely
-- **Students** to hold and manage their credentials
-- **Employers/Regulators** to verify authenticity instantly
-- **No manual paperwork** or fraud-prone centralized databases
+### ✨ **Key Features**
 
-## 🏗️ Architecture
+- 🏛️ **Institution Portal** - Complete registration, verification, and credential management
+- 🔐 **Multi-Step Verification** - Document upload, accreditation proof, and authority validation
+- 📊 **Real-time Dashboard** - Credential statistics, issuance tracking, and status monitoring
+- 🌐 **Blockchain Integration** - Tamper-proof credential storage and verification
+- 🔒 **JWT Authentication** - Secure user sessions with token management
+- 📱 **Responsive Design** - Mobile-optimized interface
 
-### Smart Contract (`CredentialRegistry.sol`)
+## 🏗️ **Architecture**
 
-- **Network**: Polygon Mumbai testnet ready
-- **Features**:
-  - Role-based access control (Admin, Issuer roles)
-  - Credential issuance with hash-based verification
-  - Instant verification without revealing sensitive data
-  - Credential revocation by issuers
-  - Emergency pause functionality
-  - Gas-optimized storage patterns
+### **Frontend Stack**
 
-### Core Functions
+- **React 19** + **TypeScript** - Modern, type-safe UI development
+- **TailwindCSS** - Utility-first styling framework
+- **React Router** - Client-side navigation
+- **Axios** - HTTP client for API communication
+- **React Hot Toast** - User notification system
 
-```solidity
-// Admin functions
-registerIssuer(address issuer)
-revokeIssuer(address issuer)
+### **Backend Stack**
 
-// Issuer functions
-issueCredential(bytes32 hash, address holder, string metadata)
-revokeCredential(bytes32 hash, string reason)
+- **Node.js** + **Express** - RESTful API server
+- **TypeScript** - Type safety across the application
+- **Prisma ORM** - Database abstraction and migrations
+- **SQLite** (dev) / **PostgreSQL** (prod) - Database storage
+- **JWT** - Authentication and authorization
+- **Winston** - Structured logging system
 
-// Public verification
-verifyCredential(bytes32 hash) → (valid, holder, issuer, metadata, timestamp)
-getCredentialStatus(bytes32 hash) → (exists, valid)
+### **Blockchain Layer**
 
-// Query functions
-getAuthorizedIssuers() → address[]
-getHolderCredentials(address holder) → bytes32[]
-getIssuerCredentials(address issuer) → bytes32[]
-```
+- **Solidity** smart contracts on **Polygon Network**
+- **Hardhat** development environment
+- **ethers.js** for blockchain interaction
+- **Contract Address**: `0xA1B7563567dF04ee5AE830ed9e3892d274a3EbA8` (Amoy Testnet)
 
-## 🚀 Quick Start
+## 🚀 **Quick Start**
 
-### Prerequisites
+### **Prerequisites**
 
-- Node.js 16+
+- Node.js 18+
 - npm or yarn
+- Git
 
-### Installation
+### **Installation**
+
+1. **Clone the repository**
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/VasudevNairP/BlockMaash_dapp.git
 cd BlockMaash_dapp
+```
+
+2. **Install dependencies**
+
+```bash
+# Install root dependencies (for blockchain)
+npm install
+
+# Install backend dependencies
+cd backend
+npm install
+
+# Install frontend dependencies
+cd ../frontend
 npm install
 ```
 
-### Environment Setup
+3. **Environment Setup**
 
 ```bash
+# Backend (.env)
+cd backend
 cp .env.example .env
-# Add your private keys and API keys to .env
+# Edit .env with your configuration
+
+# Frontend (.env)
+cd ../frontend
+# Add your environment variables
 ```
 
-### Compile Contract
+4. **Database Setup**
 
 ```bash
-npx hardhat compile
+cd backend
+npx prisma generate
+npx prisma migrate dev
 ```
 
-### Run Tests
+5. **Start the Application**
 
 ```bash
-npx hardhat test
+# Terminal 1: Start Backend
+cd backend
+npm run dev
+
+# Terminal 2: Start Frontend
+cd frontend
+npm start
 ```
 
-### Deploy Locally
+6. **Access the Application**
 
-```bash
-# Deploy to local Hardhat network
-npx hardhat run scripts/deploy.ts
+- Frontend: http://localhost:3000
+- Backend API: http://localhost:5001
 
-# Run interaction demo
-npx hardhat run scripts/simple-test.ts
-```
-
-### Deploy to Mumbai Testnet
-
-```bash
-# Add PRIVATE_KEY and POLYGONSCAN_API_KEY to .env first
-npx hardhat run scripts/deploy.ts --network mumbai
-```
-
-## 📁 Project Structure
+## 📁 **Project Structure**
 
 ```
 BlockMaash_dapp/
-├── contracts/
-│   └── CredentialRegistry.sol      # Main smart contract
-├── scripts/
-│   ├── deploy.ts                   # Deployment script
-│   ├── interact.ts                 # Full interaction demo
-│   └── simple-test.ts             # Simple functionality test
-├── test/
-│   └── CredentialRegistry.test.ts  # Comprehensive test suite
-├── deployments/                    # Deployment artifacts
-├── typechain-types/               # Generated TypeScript types
-├── hardhat.config.ts              # Hardhat configuration
-└── README.md                      # This file
+├── backend/                    # Node.js + Express API
+│   ├── src/
+│   │   ├── controllers/        # API route handlers
+│   │   ├── services/          # Business logic & blockchain
+│   │   ├── middleware/        # Authentication & validation
+│   │   ├── config/           # Configuration & logging
+│   │   └── types/            # TypeScript interfaces
+│   ├── prisma/               # Database schema & migrations
+│   └── package.json
+├── frontend/                   # React + TypeScript UI
+│   ├── src/
+│   │   ├── components/        # Reusable UI components
+│   │   ├── pages/            # Application pages
+│   │   ├── services/         # API communication
+│   │   ├── hooks/            # Custom React hooks
+│   │   └── types/            # TypeScript interfaces
+│   └── package.json
+├── contracts/                  # Solidity smart contracts
+├── scripts/                   # Deployment & interaction scripts
+├── test/                      # Smart contract tests
+└── README.md
 ```
 
-## 🧪 Testing
+## 🔥 **Core Features**
 
-The project includes comprehensive tests covering:
+### **Institution Management**
 
-- ✅ **Deployment**: Contract initialization and role setup
-- ✅ **Issuer Management**: Registration and revocation
-- ✅ **Credential Issuance**: Valid/invalid scenarios
-- ✅ **Verification**: Credential validation and status
-- ✅ **Revocation**: Issuer-only revocation rights
-- ✅ **Access Control**: Role-based permissions
-- ✅ **Emergency Functions**: Pause/unpause functionality
-- ✅ **Edge Cases**: Error handling and boundary conditions
+- ✅ Multi-step registration process
+- ✅ Document verification system
+- ✅ Accreditation validation
+- ✅ Institution dashboard
+- ✅ Profile management
 
-**Test Results**: ✅ 35/35 tests passing
+### **Credential System**
 
-## 🔐 Security Features
+- ✅ Credential issuance workflow
+- ✅ Blockchain-backed verification
+- ✅ Batch credential management
+- ✅ Status tracking (issued, verified, revoked)
+- ✅ Metadata management
 
-### Role-Based Access Control
+### **Verification System**
 
-- **Admin Role**: Can register/revoke issuers, pause contract
-- **Issuer Role**: Can issue/revoke only their own credentials
-- **Public Access**: Anyone can verify credentials
+- ✅ Multi-document upload support
+- ✅ Accreditation certificate validation
+- ✅ Educational authority verification
+- ✅ Status tracking (pending, approved, rejected)
+- ✅ Rejection reason management
 
-### Data Privacy
+### **Security & Authentication**
 
-- Only credential **hashes** stored on-chain
-- Full credential data stored off-chain (IPFS/local)
-- Metadata is configurable and issuer-controlled
+- ✅ JWT-based authentication
+- ✅ Role-based access control
+- ✅ Token expiry management
+- ✅ Secure API endpoints
+- ✅ Input validation & sanitization
 
-### Security Mechanisms
+## 🔌 **API Endpoints**
 
-- **ReentrancyGuard**: Prevents reentrancy attacks
-- **Pausable**: Emergency stop functionality
-- **Access Control**: OpenZeppelin's battle-tested roles
+### **Authentication**
+
+```
+POST /api/auth/register     # User registration
+POST /api/auth/login        # User login
+POST /api/auth/refresh      # Token refresh
+POST /api/auth/logout       # User logout
+```
+
+### **Institutions**
+
+```
+POST /api/institutions/register              # Institution registration
+GET  /api/institutions/profile               # Get institution profile
+PUT  /api/institutions/profile               # Update institution profile
+POST /api/institutions/verification         # Submit for verification
+GET  /api/institutions/verification/status  # Check verification status
+POST /api/institutions/verification/documents # Upload verification documents
+GET  /api/institutions/analytics            # Institution analytics
+```
+
+### **Credentials**
+
+```
+POST /api/credentials/issue    # Issue new credential
+GET  /api/credentials/issued   # Get issued credentials
+GET  /api/credentials/:id      # Get credential details
+PUT  /api/credentials/:id      # Update credential
+DELETE /api/credentials/:id    # Revoke credential
+```
+
+## 🌐 **Blockchain Integration**
+
+### **Smart Contract Features**
+
+- **Role-based Access Control** - Admin and Issuer roles
+- **Credential Issuance** - Hash-based verification system
+- **Instant Verification** - Public verification without sensitive data
+- **Credential Revocation** - Issuer-controlled revocation
+- **Emergency Controls** - Pause functionality for security
+
+### **Contract Interaction**
+
+```bash
+# Deploy to testnet
+npm run deploy:amoy
+
+# Interact with deployed contract
+npm run interact
+
+# Run local tests
+npm test
+```
+
+## 🔧 **Development**
+
+### **Backend Development**
+
+```bash
+cd backend
+npm run dev          # Start development server
+npm run build        # Build for production
+npm run test         # Run tests
+npm run db:migrate   # Run database migrations
+npm run db:studio    # Open Prisma Studio
+```
+
+### **Frontend Development**
+
+```bash
+cd frontend
+npm start            # Start development server
+npm run build        # Build for production
+npm run test         # Run tests
+npm run type-check   # TypeScript type checking
+```
+
+### **Blockchain Development**
+
+```bash
+npx hardhat compile     # Compile contracts
+npx hardhat test        # Run contract tests
+npx hardhat node       # Start local blockchain
+npm run deploy:local    # Deploy to local network
+```
+
+## 📊 **Current Status**
+
+### ✅ **Completed Features**
+
+- [x] Complete frontend application with React + TypeScript
+- [x] Full backend API with Express + Prisma
+- [x] Institution registration and verification system
+- [x] Multi-step document verification process
+- [x] JWT authentication and authorization
+- [x] Blockchain integration with smart contracts
+- [x] Comprehensive error handling and logging
+- [x] Responsive design with TailwindCSS
+
+### 🔄 **In Development**
+
+- [ ] Analytics dashboard for institutions
+- [ ] Admin panel for platform management
+- [ ] Enhanced verification with QR codes
+- [ ] Mobile app optimization
+- [ ] Advanced credential templates
+
+## 🧪 **Testing**
+
+The project includes comprehensive testing:
+
+### **Smart Contract Tests**
+
+- ✅ 35/35 contract tests passing
+- Coverage: Deployment, roles, issuance, verification, revocation
+- Edge cases and error handling
+
+### **Backend Tests**
+
+- API endpoint testing
+- Database integration tests
+- Authentication flow testing
+
+### **Frontend Tests**
+
+- Component unit tests
+- Integration testing
+- User workflow testing
+
+## 🚀 **Deployment**
+
+### **Production Environment**
+
+```bash
+# Backend deployment
+cd backend
+npm run build
+npm start
+
+# Frontend deployment
+cd frontend
+npm run build
+# Serve build folder with nginx/apache
+```
+
+### **Environment Variables**
+
+```bash
+# Backend .env
+DATABASE_URL="your_database_url"
+JWT_SECRET="your_jwt_secret"
+BLOCKCHAIN_RPC_URL="your_rpc_url"
+CONTRACT_ADDRESS="0xA1B7563567dF04ee5AE830ed9e3892d274a3EbA8"
+
+# Frontend .env
+REACT_APP_API_URL="your_backend_url"
+REACT_APP_CONTRACT_ADDRESS="0xA1B7563567dF04ee5AE830ed9e3892d274a3EbA8"
+```
+
+## 🔐 **Security**
+
+### **Authentication & Authorization**
+
+- JWT-based authentication with refresh tokens
+- Role-based access control (Student, Institution, Admin)
+- Secure password hashing with bcrypt
+- Input validation and sanitization
+
+### **Blockchain Security**
+
+- Smart contract audited design patterns
+- Role-based access control on-chain
+- Emergency pause functionality
+- Hash-based credential verification
+
+### **Data Protection**
+
+- Sensitive data encrypted in database
+- CORS protection for API endpoints
+- Rate limiting on authentication routes
+- Secure file upload with validation
+
+## 📚 **Documentation**
+
+- **SETUP.md** - Detailed setup instructions
+- **API Documentation** - Comprehensive API reference
+- **Smart Contract Docs** - Contract interaction guide
+- **User Guide** - End-user documentation
+
+## 🤝 **Contributing**
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+## 📄 **License**
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## 🙏 **Acknowledgments**
+
+- OpenZeppelin for secure smart contract patterns
+- Polygon for scalable blockchain infrastructure
+- React and Node.js communities for excellent frameworks
+- Prisma for database tooling
+
+## 📞 **Support**
+
+For support and questions:
+
+- Create an issue in this repository
+- Check the documentation in the `/docs` folder
+- Review the test files for usage examples
+
+---
+
+**Built with ❤️ for secure, decentralized credential management**
+
 - **Input Validation**: Comprehensive checks and custom errors
 
 ## 📊 Demo Scenarios

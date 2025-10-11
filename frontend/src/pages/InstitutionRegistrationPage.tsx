@@ -1,17 +1,17 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { 
-  Building, 
-  Mail, 
-  Globe, 
-  MapPin, 
-  User, 
-  FileText, 
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import {
+  Building,
+  Mail,
+  Globe,
+  MapPin,
+  User,
+  FileText,
   Upload,
-  CheckCircle
-} from 'lucide-react';
-import institutionService from '../services/institution.service';
-import { toast } from 'react-hot-toast';
+  CheckCircle,
+} from "lucide-react";
+import institutionService from "../services/institution.service";
+import { toast } from "react-hot-toast";
 
 interface FormData {
   name: string;
@@ -26,13 +26,13 @@ interface FormData {
 const InstitutionRegistrationPage: React.FC = () => {
   const navigate = useNavigate();
   const [formData, setFormData] = useState<FormData>({
-    name: '',
-    email: '',
-    website: '',
-    description: '',
-    address: '',
-    contactPerson: '',
-    logo: ''
+    name: "",
+    email: "",
+    website: "",
+    description: "",
+    address: "",
+    contactPerson: "",
+    logo: "",
   });
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Partial<FormData>>({});
@@ -41,40 +41,43 @@ const InstitutionRegistrationPage: React.FC = () => {
     const newErrors: Partial<FormData> = {};
 
     if (!formData.name.trim()) {
-      newErrors.name = 'Institution name is required';
+      newErrors.name = "Institution name is required";
     }
 
     if (!formData.email.trim()) {
-      newErrors.email = 'Email is required';
+      newErrors.email = "Email is required";
     } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      newErrors.email = 'Email is invalid';
+      newErrors.email = "Email is invalid";
     }
 
     if (!formData.contactPerson.trim()) {
-      newErrors.contactPerson = 'Contact person is required';
+      newErrors.contactPerson = "Contact person is required";
     }
 
     if (formData.website && !/^https?:\/\/.+/.test(formData.website)) {
-      newErrors.website = 'Website must be a valid URL (include http:// or https://)';
+      newErrors.website =
+        "Website must be a valid URL (include http:// or https://)";
     }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleInputChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
-    
+    setFormData((prev) => ({ ...prev, [name]: value }));
+
     // Clear error when user starts typing
     if (errors[name as keyof FormData]) {
-      setErrors(prev => ({ ...prev, [name]: undefined }));
+      setErrors((prev) => ({ ...prev, [name]: undefined }));
     }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!validateForm()) {
       return;
     }
@@ -89,16 +92,18 @@ const InstitutionRegistrationPage: React.FC = () => {
         ...(formData.website && { website: formData.website }),
         ...(formData.description && { description: formData.description }),
         ...(formData.address && { address: formData.address }),
-        ...(formData.logo && { logo: formData.logo })
+        ...(formData.logo && { logo: formData.logo }),
       };
 
       await institutionService.registerInstitution(submitData);
-      
-      toast.success('Institution registered successfully! You can now access your dashboard.');
-      navigate('/institution/dashboard');
+
+      toast.success(
+        "Institution registered successfully! You can now access your dashboard."
+      );
+      navigate("/institution/dashboard");
     } catch (error: any) {
-      console.error('Registration error:', error);
-      toast.error(error.message || 'Failed to register institution');
+      console.error("Registration error:", error);
+      toast.error(error.message || "Failed to register institution");
     } finally {
       setLoading(false);
     }
@@ -113,9 +118,12 @@ const InstitutionRegistrationPage: React.FC = () => {
             <div className="mx-auto w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mb-4">
               <Building className="w-6 h-6 text-blue-600" />
             </div>
-            <h1 className="text-3xl font-bold text-gray-900">Register Your Institution</h1>
+            <h1 className="text-3xl font-bold text-gray-900">
+              Register Your Institution
+            </h1>
             <p className="mt-2 text-gray-600">
-              Join BlockMaash as a credential issuer and start issuing verified digital credentials
+              Join BlockMaash as a credential issuer and start issuing verified
+              digital credentials
             </p>
           </div>
 
@@ -123,7 +131,10 @@ const InstitutionRegistrationPage: React.FC = () => {
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* Institution Name */}
             <div>
-              <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
+              <label
+                htmlFor="name"
+                className="block text-sm font-medium text-gray-700 mb-2"
+              >
                 Institution Name *
               </label>
               <div className="relative">
@@ -135,17 +146,22 @@ const InstitutionRegistrationPage: React.FC = () => {
                   value={formData.name}
                   onChange={handleInputChange}
                   className={`block w-full pl-10 pr-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-                    errors.name ? 'border-red-300' : 'border-gray-300'
+                    errors.name ? "border-red-300" : "border-gray-300"
                   }`}
                   placeholder="Enter your institution name"
                 />
               </div>
-              {errors.name && <p className="mt-1 text-sm text-red-600">{errors.name}</p>}
+              {errors.name && (
+                <p className="mt-1 text-sm text-red-600">{errors.name}</p>
+              )}
             </div>
 
             {/* Email */}
             <div>
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
+              <label
+                htmlFor="email"
+                className="block text-sm font-medium text-gray-700 mb-2"
+              >
                 Email Address *
               </label>
               <div className="relative">
@@ -157,17 +173,22 @@ const InstitutionRegistrationPage: React.FC = () => {
                   value={formData.email}
                   onChange={handleInputChange}
                   className={`block w-full pl-10 pr-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-                    errors.email ? 'border-red-300' : 'border-gray-300'
+                    errors.email ? "border-red-300" : "border-gray-300"
                   }`}
                   placeholder="institution@example.com"
                 />
               </div>
-              {errors.email && <p className="mt-1 text-sm text-red-600">{errors.email}</p>}
+              {errors.email && (
+                <p className="mt-1 text-sm text-red-600">{errors.email}</p>
+              )}
             </div>
 
             {/* Contact Person */}
             <div>
-              <label htmlFor="contactPerson" className="block text-sm font-medium text-gray-700 mb-2">
+              <label
+                htmlFor="contactPerson"
+                className="block text-sm font-medium text-gray-700 mb-2"
+              >
                 Contact Person *
               </label>
               <div className="relative">
@@ -179,17 +200,24 @@ const InstitutionRegistrationPage: React.FC = () => {
                   value={formData.contactPerson}
                   onChange={handleInputChange}
                   className={`block w-full pl-10 pr-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-                    errors.contactPerson ? 'border-red-300' : 'border-gray-300'
+                    errors.contactPerson ? "border-red-300" : "border-gray-300"
                   }`}
                   placeholder="Primary contact person name"
                 />
               </div>
-              {errors.contactPerson && <p className="mt-1 text-sm text-red-600">{errors.contactPerson}</p>}
+              {errors.contactPerson && (
+                <p className="mt-1 text-sm text-red-600">
+                  {errors.contactPerson}
+                </p>
+              )}
             </div>
 
             {/* Website */}
             <div>
-              <label htmlFor="website" className="block text-sm font-medium text-gray-700 mb-2">
+              <label
+                htmlFor="website"
+                className="block text-sm font-medium text-gray-700 mb-2"
+              >
                 Website (optional)
               </label>
               <div className="relative">
@@ -201,17 +229,22 @@ const InstitutionRegistrationPage: React.FC = () => {
                   value={formData.website}
                   onChange={handleInputChange}
                   className={`block w-full pl-10 pr-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-                    errors.website ? 'border-red-300' : 'border-gray-300'
+                    errors.website ? "border-red-300" : "border-gray-300"
                   }`}
                   placeholder="https://www.yourwebsite.com"
                 />
               </div>
-              {errors.website && <p className="mt-1 text-sm text-red-600">{errors.website}</p>}
+              {errors.website && (
+                <p className="mt-1 text-sm text-red-600">{errors.website}</p>
+              )}
             </div>
 
             {/* Address */}
             <div>
-              <label htmlFor="address" className="block text-sm font-medium text-gray-700 mb-2">
+              <label
+                htmlFor="address"
+                className="block text-sm font-medium text-gray-700 mb-2"
+              >
                 Address (optional)
               </label>
               <div className="relative">
@@ -230,7 +263,10 @@ const InstitutionRegistrationPage: React.FC = () => {
 
             {/* Description */}
             <div>
-              <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-2">
+              <label
+                htmlFor="description"
+                className="block text-sm font-medium text-gray-700 mb-2"
+              >
                 Description (optional)
               </label>
               <div className="relative">
@@ -249,7 +285,10 @@ const InstitutionRegistrationPage: React.FC = () => {
 
             {/* Logo URL */}
             <div>
-              <label htmlFor="logo" className="block text-sm font-medium text-gray-700 mb-2">
+              <label
+                htmlFor="logo"
+                className="block text-sm font-medium text-gray-700 mb-2"
+              >
                 Logo URL (optional)
               </label>
               <div className="relative">
@@ -290,12 +329,20 @@ const InstitutionRegistrationPage: React.FC = () => {
 
           {/* Info Section */}
           <div className="mt-8 p-4 bg-blue-50 rounded-lg">
-            <h3 className="text-sm font-medium text-blue-800 mb-2">What happens next?</h3>
+            <h3 className="text-sm font-medium text-blue-800 mb-2">
+              What happens next?
+            </h3>
             <ul className="text-sm text-blue-700 space-y-1">
               <li>• Your institution will be registered on the platform</li>
-              <li>• You'll need to request authorization to issue credentials</li>
-              <li>• Once authorized, you can start issuing digital credentials</li>
-              <li>• Access your dashboard to manage credentials and view analytics</li>
+              <li>
+                • You'll need to request authorization to issue credentials
+              </li>
+              <li>
+                • Once authorized, you can start issuing digital credentials
+              </li>
+              <li>
+                • Access your dashboard to manage credentials and view analytics
+              </li>
             </ul>
           </div>
         </div>

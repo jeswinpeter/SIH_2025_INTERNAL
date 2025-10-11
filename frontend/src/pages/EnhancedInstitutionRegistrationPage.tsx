@@ -1,22 +1,22 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { 
-  Building, 
-  Mail, 
-  Globe, 
-  MapPin, 
-  User, 
-  FileText, 
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import {
+  Building,
+  Mail,
+  Globe,
+  MapPin,
+  User,
+  FileText,
   Upload,
   CheckCircle,
   AlertCircle,
   Shield,
   Award,
   X,
-  Info
-} from 'lucide-react';
-import institutionService from '../services/institution.service';
-import { toast } from 'react-hot-toast';
+  Info,
+} from "lucide-react";
+import institutionService from "../services/institution.service";
+import { toast } from "react-hot-toast";
 
 interface FormData {
   name: string;
@@ -41,51 +41,51 @@ interface DocumentUpload {
   url: string;
   required: boolean;
   description: string;
-  status: 'pending' | 'uploading' | 'uploaded' | 'error';
+  status: "pending" | "uploading" | "uploaded" | "error";
 }
 
 const VERIFICATION_DOCUMENTS = [
   {
-    type: 'accreditation',
-    name: 'Accreditation Certificate',
-    description: 'Official accreditation from recognized educational authority',
-    required: true
+    type: "accreditation",
+    name: "Accreditation Certificate",
+    description: "Official accreditation from recognized educational authority",
+    required: true,
   },
   {
-    type: 'license',
-    name: 'Educational License',
-    description: 'License to operate as an educational institution',
-    required: true
+    type: "license",
+    name: "Educational License",
+    description: "License to operate as an educational institution",
+    required: true,
   },
   {
-    type: 'registration',
-    name: 'Business Registration',
-    description: 'Government registration certificate',
-    required: true
+    type: "registration",
+    name: "Business Registration",
+    description: "Government registration certificate",
+    required: true,
   },
   {
-    type: 'tax_exempt',
-    name: 'Tax Exemption Certificate',
-    description: 'Tax-exempt status (if applicable)',
-    required: false
-  }
+    type: "tax_exempt",
+    name: "Tax Exemption Certificate",
+    description: "Tax-exempt status (if applicable)",
+    required: false,
+  },
 ];
 
 const EnhancedInstitutionRegistrationPage: React.FC = () => {
   const navigate = useNavigate();
   const [currentStep, setCurrentStep] = useState(1);
   const [formData, setFormData] = useState<FormData>({
-    name: '',
-    email: '',
-    website: '',
-    description: '',
-    address: '',
-    contactPerson: '',
-    logo: '',
-    accreditationBody: '',
-    accreditationNumber: '',
-    registrationNumber: '',
-    taxId: ''
+    name: "",
+    email: "",
+    website: "",
+    description: "",
+    address: "",
+    contactPerson: "",
+    logo: "",
+    accreditationBody: "",
+    accreditationNumber: "",
+    registrationNumber: "",
+    taxId: "",
   });
   const [documents, setDocuments] = useState<DocumentUpload[]>(
     VERIFICATION_DOCUMENTS.map((doc, index) => ({
@@ -93,10 +93,10 @@ const EnhancedInstitutionRegistrationPage: React.FC = () => {
       type: doc.type,
       name: doc.name,
       file: null,
-      url: '',
+      url: "",
       required: doc.required,
       description: doc.description,
-      status: 'pending'
+      status: "pending",
     }))
   );
   const [loading, setLoading] = useState(false);
@@ -106,21 +106,22 @@ const EnhancedInstitutionRegistrationPage: React.FC = () => {
     const newErrors: Partial<FormData> = {};
 
     if (!formData.name.trim()) {
-      newErrors.name = 'Institution name is required';
+      newErrors.name = "Institution name is required";
     }
 
     if (!formData.email.trim()) {
-      newErrors.email = 'Email is required';
+      newErrors.email = "Email is required";
     } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      newErrors.email = 'Email is invalid';
+      newErrors.email = "Email is invalid";
     }
 
     if (!formData.contactPerson.trim()) {
-      newErrors.contactPerson = 'Contact person is required';
+      newErrors.contactPerson = "Contact person is required";
     }
 
     if (formData.website && !/^https?:\/\/.+/.test(formData.website)) {
-      newErrors.website = 'Website must be a valid URL (include http:// or https://)';
+      newErrors.website =
+        "Website must be a valid URL (include http:// or https://)";
     }
 
     setErrors(newErrors);
@@ -131,15 +132,15 @@ const EnhancedInstitutionRegistrationPage: React.FC = () => {
     const newErrors: Partial<FormData> = {};
 
     if (!formData.accreditationBody.trim()) {
-      newErrors.accreditationBody = 'Accreditation body is required';
+      newErrors.accreditationBody = "Accreditation body is required";
     }
 
     if (!formData.accreditationNumber.trim()) {
-      newErrors.accreditationNumber = 'Accreditation number is required';
+      newErrors.accreditationNumber = "Accreditation number is required";
     }
 
     if (!formData.registrationNumber.trim()) {
-      newErrors.registrationNumber = 'Registration number is required';
+      newErrors.registrationNumber = "Registration number is required";
     }
 
     setErrors(newErrors);
@@ -147,41 +148,47 @@ const EnhancedInstitutionRegistrationPage: React.FC = () => {
   };
 
   const validateStep3 = (): boolean => {
-    const requiredDocs = documents.filter(doc => doc.required);
-    const uploadedRequiredDocs = requiredDocs.filter(doc => doc.file || doc.url);
-    
+    const requiredDocs = documents.filter((doc) => doc.required);
+    const uploadedRequiredDocs = requiredDocs.filter(
+      (doc) => doc.file || doc.url
+    );
+
     if (uploadedRequiredDocs.length < requiredDocs.length) {
-      toast.error('Please upload all required documents');
+      toast.error("Please upload all required documents");
       return false;
     }
 
     return true;
   };
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleInputChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
-    
+    setFormData((prev) => ({ ...prev, [name]: value }));
+
     // Clear error when user starts typing
     if (errors[name as keyof FormData]) {
-      setErrors(prev => ({ ...prev, [name]: undefined }));
+      setErrors((prev) => ({ ...prev, [name]: undefined }));
     }
   };
 
   const handleFileUpload = (docId: string, file: File) => {
-    setDocuments(prev => prev.map(doc => 
-      doc.id === docId 
-        ? { ...doc, file, status: 'uploaded' as const }
-        : doc
-    ));
+    setDocuments((prev) =>
+      prev.map((doc) =>
+        doc.id === docId ? { ...doc, file, status: "uploaded" as const } : doc
+      )
+    );
   };
 
   const handleFileRemove = (docId: string) => {
-    setDocuments(prev => prev.map(doc => 
-      doc.id === docId 
-        ? { ...doc, file: null, url: '', status: 'pending' as const }
-        : doc
-    ));
+    setDocuments((prev) =>
+      prev.map((doc) =>
+        doc.id === docId
+          ? { ...doc, file: null, url: "", status: "pending" as const }
+          : doc
+      )
+    );
   };
 
   const handleNext = () => {
@@ -195,7 +202,7 @@ const EnhancedInstitutionRegistrationPage: React.FC = () => {
   };
 
   const handleBack = () => {
-    setCurrentStep(prev => Math.max(prev - 1, 1));
+    setCurrentStep((prev) => Math.max(prev - 1, 1));
   };
 
   const handleSubmit = async () => {
@@ -218,26 +225,36 @@ const EnhancedInstitutionRegistrationPage: React.FC = () => {
         accreditationBody: formData.accreditationBody,
         accreditationNumber: formData.accreditationNumber,
         registrationNumber: formData.registrationNumber,
-        ...(formData.taxId && { taxId: formData.taxId })
+        ...(formData.taxId && { taxId: formData.taxId }),
       };
 
-      const institution = await institutionService.registerInstitutionWithVerification(submitData);
-      
+      const institution =
+        await institutionService.registerInstitutionWithVerification(
+          submitData
+        );
+
       // Upload documents (in a real app, this would upload to cloud storage)
-      const documentsToUpload = documents.filter(doc => doc.file !== null).map(doc => ({
-        type: doc.type,
-        name: doc.name,
-        file: doc.file!
-      }));
+      const documentsToUpload = documents
+        .filter((doc) => doc.file !== null)
+        .map((doc) => ({
+          type: doc.type,
+          name: doc.name,
+          file: doc.file!,
+        }));
       if (documentsToUpload.length > 0) {
-        await institutionService.uploadVerificationDocuments(institution.id, documentsToUpload);
+        await institutionService.uploadVerificationDocuments(
+          institution.id,
+          documentsToUpload
+        );
       }
-      
-      toast.success('Institution registration submitted! Your application is under review.');
-      navigate('/institution/verification-status');
+
+      toast.success(
+        "Institution registration submitted! Your application is under review."
+      );
+      navigate("/institution/verification-status");
     } catch (error: any) {
-      console.error('Registration error:', error);
-      toast.error(error.message || 'Failed to register institution');
+      console.error("Registration error:", error);
+      toast.error(error.message || "Failed to register institution");
     } finally {
       setLoading(false);
     }
@@ -246,10 +263,15 @@ const EnhancedInstitutionRegistrationPage: React.FC = () => {
   const renderStep1 = () => (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-semibold text-gray-900 mb-4">Basic Information</h2>
+        <h2 className="text-xl font-semibold text-gray-900 mb-4">
+          Basic Information
+        </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
+            <label
+              htmlFor="name"
+              className="block text-sm font-medium text-gray-700 mb-2"
+            >
               Institution Name *
             </label>
             <div className="relative">
@@ -261,16 +283,21 @@ const EnhancedInstitutionRegistrationPage: React.FC = () => {
                 value={formData.name}
                 onChange={handleInputChange}
                 className={`block w-full pl-10 pr-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-                  errors.name ? 'border-red-300' : 'border-gray-300'
+                  errors.name ? "border-red-300" : "border-gray-300"
                 }`}
                 placeholder="Enter your institution name"
               />
             </div>
-            {errors.name && <p className="mt-1 text-sm text-red-600">{errors.name}</p>}
+            {errors.name && (
+              <p className="mt-1 text-sm text-red-600">{errors.name}</p>
+            )}
           </div>
 
           <div>
-            <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
+            <label
+              htmlFor="email"
+              className="block text-sm font-medium text-gray-700 mb-2"
+            >
               Official Email Address *
             </label>
             <div className="relative">
@@ -282,16 +309,21 @@ const EnhancedInstitutionRegistrationPage: React.FC = () => {
                 value={formData.email}
                 onChange={handleInputChange}
                 className={`block w-full pl-10 pr-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-                  errors.email ? 'border-red-300' : 'border-gray-300'
+                  errors.email ? "border-red-300" : "border-gray-300"
                 }`}
                 placeholder="institution@example.edu"
               />
             </div>
-            {errors.email && <p className="mt-1 text-sm text-red-600">{errors.email}</p>}
+            {errors.email && (
+              <p className="mt-1 text-sm text-red-600">{errors.email}</p>
+            )}
           </div>
 
           <div>
-            <label htmlFor="contactPerson" className="block text-sm font-medium text-gray-700 mb-2">
+            <label
+              htmlFor="contactPerson"
+              className="block text-sm font-medium text-gray-700 mb-2"
+            >
               Contact Person *
             </label>
             <div className="relative">
@@ -303,16 +335,23 @@ const EnhancedInstitutionRegistrationPage: React.FC = () => {
                 value={formData.contactPerson}
                 onChange={handleInputChange}
                 className={`block w-full pl-10 pr-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-                  errors.contactPerson ? 'border-red-300' : 'border-gray-300'
+                  errors.contactPerson ? "border-red-300" : "border-gray-300"
                 }`}
                 placeholder="Primary contact person name"
               />
             </div>
-            {errors.contactPerson && <p className="mt-1 text-sm text-red-600">{errors.contactPerson}</p>}
+            {errors.contactPerson && (
+              <p className="mt-1 text-sm text-red-600">
+                {errors.contactPerson}
+              </p>
+            )}
           </div>
 
           <div>
-            <label htmlFor="website" className="block text-sm font-medium text-gray-700 mb-2">
+            <label
+              htmlFor="website"
+              className="block text-sm font-medium text-gray-700 mb-2"
+            >
               Official Website (optional)
             </label>
             <div className="relative">
@@ -324,16 +363,21 @@ const EnhancedInstitutionRegistrationPage: React.FC = () => {
                 value={formData.website}
                 onChange={handleInputChange}
                 className={`block w-full pl-10 pr-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-                  errors.website ? 'border-red-300' : 'border-gray-300'
+                  errors.website ? "border-red-300" : "border-gray-300"
                 }`}
                 placeholder="https://www.institution.edu"
               />
             </div>
-            {errors.website && <p className="mt-1 text-sm text-red-600">{errors.website}</p>}
+            {errors.website && (
+              <p className="mt-1 text-sm text-red-600">{errors.website}</p>
+            )}
           </div>
 
           <div className="md:col-span-2">
-            <label htmlFor="address" className="block text-sm font-medium text-gray-700 mb-2">
+            <label
+              htmlFor="address"
+              className="block text-sm font-medium text-gray-700 mb-2"
+            >
               Physical Address (optional)
             </label>
             <div className="relative">
@@ -351,7 +395,10 @@ const EnhancedInstitutionRegistrationPage: React.FC = () => {
           </div>
 
           <div className="md:col-span-2">
-            <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-2">
+            <label
+              htmlFor="description"
+              className="block text-sm font-medium text-gray-700 mb-2"
+            >
               Description (optional)
             </label>
             <div className="relative">
@@ -375,22 +422,30 @@ const EnhancedInstitutionRegistrationPage: React.FC = () => {
   const renderStep2 = () => (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-semibold text-gray-900 mb-4">Accreditation & Registration Details</h2>
+        <h2 className="text-xl font-semibold text-gray-900 mb-4">
+          Accreditation & Registration Details
+        </h2>
         <div className="bg-blue-50 border border-blue-200 rounded-md p-4 mb-6">
           <div className="flex">
             <Info className="h-5 w-5 text-blue-400 mr-2" />
             <div>
-              <h3 className="text-sm font-medium text-blue-800">Why do we need this information?</h3>
+              <h3 className="text-sm font-medium text-blue-800">
+                Why do we need this information?
+              </h3>
               <p className="mt-1 text-sm text-blue-700">
-                This information helps us verify your institution's legitimacy and accreditation status.
+                This information helps us verify your institution's legitimacy
+                and accreditation status.
               </p>
             </div>
           </div>
         </div>
-        
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <label htmlFor="accreditationBody" className="block text-sm font-medium text-gray-700 mb-2">
+            <label
+              htmlFor="accreditationBody"
+              className="block text-sm font-medium text-gray-700 mb-2"
+            >
               Accreditation Body *
             </label>
             <div className="relative">
@@ -402,16 +457,25 @@ const EnhancedInstitutionRegistrationPage: React.FC = () => {
                 value={formData.accreditationBody}
                 onChange={handleInputChange}
                 className={`block w-full pl-10 pr-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-                  errors.accreditationBody ? 'border-red-300' : 'border-gray-300'
+                  errors.accreditationBody
+                    ? "border-red-300"
+                    : "border-gray-300"
                 }`}
                 placeholder="e.g., WASC, ABET, AACSB"
               />
             </div>
-            {errors.accreditationBody && <p className="mt-1 text-sm text-red-600">{errors.accreditationBody}</p>}
+            {errors.accreditationBody && (
+              <p className="mt-1 text-sm text-red-600">
+                {errors.accreditationBody}
+              </p>
+            )}
           </div>
 
           <div>
-            <label htmlFor="accreditationNumber" className="block text-sm font-medium text-gray-700 mb-2">
+            <label
+              htmlFor="accreditationNumber"
+              className="block text-sm font-medium text-gray-700 mb-2"
+            >
               Accreditation Number *
             </label>
             <div className="relative">
@@ -423,16 +487,25 @@ const EnhancedInstitutionRegistrationPage: React.FC = () => {
                 value={formData.accreditationNumber}
                 onChange={handleInputChange}
                 className={`block w-full pl-10 pr-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-                  errors.accreditationNumber ? 'border-red-300' : 'border-gray-300'
+                  errors.accreditationNumber
+                    ? "border-red-300"
+                    : "border-gray-300"
                 }`}
                 placeholder="Your accreditation number"
               />
             </div>
-            {errors.accreditationNumber && <p className="mt-1 text-sm text-red-600">{errors.accreditationNumber}</p>}
+            {errors.accreditationNumber && (
+              <p className="mt-1 text-sm text-red-600">
+                {errors.accreditationNumber}
+              </p>
+            )}
           </div>
 
           <div>
-            <label htmlFor="registrationNumber" className="block text-sm font-medium text-gray-700 mb-2">
+            <label
+              htmlFor="registrationNumber"
+              className="block text-sm font-medium text-gray-700 mb-2"
+            >
               Business Registration Number *
             </label>
             <input
@@ -442,15 +515,22 @@ const EnhancedInstitutionRegistrationPage: React.FC = () => {
               value={formData.registrationNumber}
               onChange={handleInputChange}
               className={`block w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-                errors.registrationNumber ? 'border-red-300' : 'border-gray-300'
+                errors.registrationNumber ? "border-red-300" : "border-gray-300"
               }`}
               placeholder="Government registration number"
             />
-            {errors.registrationNumber && <p className="mt-1 text-sm text-red-600">{errors.registrationNumber}</p>}
+            {errors.registrationNumber && (
+              <p className="mt-1 text-sm text-red-600">
+                {errors.registrationNumber}
+              </p>
+            )}
           </div>
 
           <div>
-            <label htmlFor="taxId" className="block text-sm font-medium text-gray-700 mb-2">
+            <label
+              htmlFor="taxId"
+              className="block text-sm font-medium text-gray-700 mb-2"
+            >
               Tax ID / EIN (optional)
             </label>
             <input
@@ -471,14 +551,19 @@ const EnhancedInstitutionRegistrationPage: React.FC = () => {
   const renderStep3 = () => (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-semibold text-gray-900 mb-4">Document Verification</h2>
+        <h2 className="text-xl font-semibold text-gray-900 mb-4">
+          Document Verification
+        </h2>
         <div className="bg-yellow-50 border border-yellow-200 rounded-md p-4 mb-6">
           <div className="flex">
             <AlertCircle className="h-5 w-5 text-yellow-400 mr-2" />
             <div>
-              <h3 className="text-sm font-medium text-yellow-800">Document Requirements</h3>
+              <h3 className="text-sm font-medium text-yellow-800">
+                Document Requirements
+              </h3>
               <p className="mt-1 text-sm text-yellow-700">
-                Please upload clear, legible copies of all required documents. Accepted formats: PDF, JPG, PNG (max 10MB each).
+                Please upload clear, legible copies of all required documents.
+                Accepted formats: PDF, JPG, PNG (max 10MB each).
               </p>
             </div>
           </div>
@@ -490,18 +575,24 @@ const EnhancedInstitutionRegistrationPage: React.FC = () => {
               <div className="flex items-start justify-between">
                 <div className="flex-1">
                   <div className="flex items-center">
-                    <h3 className="text-sm font-medium text-gray-900">{doc.name}</h3>
+                    <h3 className="text-sm font-medium text-gray-900">
+                      {doc.name}
+                    </h3>
                     {doc.required && (
-                      <span className="ml-2 text-xs text-red-600 font-medium">Required</span>
+                      <span className="ml-2 text-xs text-red-600 font-medium">
+                        Required
+                      </span>
                     )}
                   </div>
-                  <p className="text-sm text-gray-500 mt-1">{doc.description}</p>
-                  
+                  <p className="text-sm text-gray-500 mt-1">
+                    {doc.description}
+                  </p>
+
                   {doc.file || doc.url ? (
                     <div className="mt-2 flex items-center justify-between">
                       <span className="text-sm text-green-600 flex items-center">
                         <CheckCircle className="h-4 w-4 mr-1" />
-                        {doc.file ? doc.file.name : 'Document uploaded'}
+                        {doc.file ? doc.file.name : "Document uploaded"}
                       </span>
                       <button
                         onClick={() => handleFileRemove(doc.id)}
@@ -523,7 +614,7 @@ const EnhancedInstitutionRegistrationPage: React.FC = () => {
                             const file = e.target.files?.[0];
                             if (file) {
                               if (file.size > 10 * 1024 * 1024) {
-                                toast.error('File size must be less than 10MB');
+                                toast.error("File size must be less than 10MB");
                                 return;
                               }
                               handleFileUpload(doc.id, file);
@@ -546,7 +637,9 @@ const EnhancedInstitutionRegistrationPage: React.FC = () => {
     <div className="space-y-6">
       <div className="text-center">
         <CheckCircle className="mx-auto h-12 w-12 text-green-500 mb-4" />
-        <h2 className="text-xl font-semibold text-gray-900 mb-4">Review & Submit</h2>
+        <h2 className="text-xl font-semibold text-gray-900 mb-4">
+          Review & Submit
+        </h2>
         <p className="text-gray-600 mb-6">
           Please review your information before submitting your application.
         </p>
@@ -556,31 +649,54 @@ const EnhancedInstitutionRegistrationPage: React.FC = () => {
         <div>
           <h3 className="font-medium text-gray-900">Institution Information</h3>
           <div className="mt-2 text-sm text-gray-600">
-            <p><strong>Name:</strong> {formData.name}</p>
-            <p><strong>Email:</strong> {formData.email}</p>
-            <p><strong>Contact Person:</strong> {formData.contactPerson}</p>
-            {formData.website && <p><strong>Website:</strong> {formData.website}</p>}
+            <p>
+              <strong>Name:</strong> {formData.name}
+            </p>
+            <p>
+              <strong>Email:</strong> {formData.email}
+            </p>
+            <p>
+              <strong>Contact Person:</strong> {formData.contactPerson}
+            </p>
+            {formData.website && (
+              <p>
+                <strong>Website:</strong> {formData.website}
+              </p>
+            )}
           </div>
         </div>
 
         <div>
           <h3 className="font-medium text-gray-900">Accreditation Details</h3>
           <div className="mt-2 text-sm text-gray-600">
-            <p><strong>Accreditation Body:</strong> {formData.accreditationBody}</p>
-            <p><strong>Accreditation Number:</strong> {formData.accreditationNumber}</p>
-            <p><strong>Registration Number:</strong> {formData.registrationNumber}</p>
+            <p>
+              <strong>Accreditation Body:</strong> {formData.accreditationBody}
+            </p>
+            <p>
+              <strong>Accreditation Number:</strong>{" "}
+              {formData.accreditationNumber}
+            </p>
+            <p>
+              <strong>Registration Number:</strong>{" "}
+              {formData.registrationNumber}
+            </p>
           </div>
         </div>
 
         <div>
           <h3 className="font-medium text-gray-900">Documents Uploaded</h3>
           <div className="mt-2 space-y-1">
-            {documents.filter(doc => doc.file || doc.url).map(doc => (
-              <p key={doc.id} className="text-sm text-gray-600 flex items-center">
-                <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
-                {doc.name}
-              </p>
-            ))}
+            {documents
+              .filter((doc) => doc.file || doc.url)
+              .map((doc) => (
+                <p
+                  key={doc.id}
+                  className="text-sm text-gray-600 flex items-center"
+                >
+                  <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
+                  {doc.name}
+                </p>
+              ))}
           </div>
         </div>
       </div>
@@ -589,9 +705,13 @@ const EnhancedInstitutionRegistrationPage: React.FC = () => {
         <div className="flex">
           <Info className="h-5 w-5 text-blue-400 mr-2" />
           <div>
-            <h3 className="text-sm font-medium text-blue-800">What happens next?</h3>
+            <h3 className="text-sm font-medium text-blue-800">
+              What happens next?
+            </h3>
             <ul className="mt-1 text-sm text-blue-700 space-y-1">
-              <li>• Your application will be reviewed by our verification team</li>
+              <li>
+                • Your application will be reviewed by our verification team
+              </li>
               <li>• We may contact you for additional information</li>
               <li>• Review typically takes 3-5 business days</li>
               <li>• You'll receive email updates on your application status</li>
@@ -614,9 +734,12 @@ const EnhancedInstitutionRegistrationPage: React.FC = () => {
                 <Building className="w-6 h-6 text-blue-600" />
               </div>
               <div>
-                <h1 className="text-3xl font-bold text-gray-900">Institution Verification</h1>
+                <h1 className="text-3xl font-bold text-gray-900">
+                  Institution Verification
+                </h1>
                 <p className="mt-2 text-gray-600">
-                  Complete our verification process to start issuing trusted credentials
+                  Complete our verification process to start issuing trusted
+                  credentials
                 </p>
               </div>
             </div>
@@ -627,20 +750,29 @@ const EnhancedInstitutionRegistrationPage: React.FC = () => {
             <div className="flex items-center justify-between">
               {[1, 2, 3, 4].map((step) => (
                 <div key={step} className="flex items-center">
-                  <div className={`
+                  <div
+                    className={`
                     flex items-center justify-center w-8 h-8 rounded-full text-sm font-medium
-                    ${step <= currentStep 
-                      ? 'bg-blue-600 text-white' 
-                      : 'bg-gray-200 text-gray-600'
+                    ${
+                      step <= currentStep
+                        ? "bg-blue-600 text-white"
+                        : "bg-gray-200 text-gray-600"
                     }
-                  `}>
-                    {step < currentStep ? <CheckCircle className="w-5 h-5" /> : step}
+                  `}
+                  >
+                    {step < currentStep ? (
+                      <CheckCircle className="w-5 h-5" />
+                    ) : (
+                      step
+                    )}
                   </div>
                   {step < 4 && (
-                    <div className={`
+                    <div
+                      className={`
                       w-16 h-0.5 mx-2
-                      ${step < currentStep ? 'bg-blue-600' : 'bg-gray-200'}
-                    `} />
+                      ${step < currentStep ? "bg-blue-600" : "bg-gray-200"}
+                    `}
+                    />
                   )}
                 </div>
               ))}
@@ -671,7 +803,7 @@ const EnhancedInstitutionRegistrationPage: React.FC = () => {
             >
               Back
             </button>
-            
+
             {currentStep < 4 ? (
               <button
                 type="button"

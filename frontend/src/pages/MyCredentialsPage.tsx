@@ -105,14 +105,15 @@ const MyCredentialsPage: React.FC = () => {
             Please log in with your wallet to view your credentials.
           </p>
           <div className="space-y-3">
-            <Button 
+            <Button
               variant="primary"
-              onClick={() => window.location.href = '/login'}
+              onClick={() => (window.location.href = "/login")}
             >
               Login with MetaMask
             </Button>
             <div className="text-sm text-gray-500">
-              Note: Tokens expire after 24 hours. If you were previously logged in, please login again.
+              Note: Tokens expire after 24 hours. If you were previously logged
+              in, please login again.
             </div>
           </div>
         </div>
