@@ -46,13 +46,47 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   useEffect(() => {
     const checkAuth = async () => {
       try {
+        console.log('AuthContext: Starting auth check...');
+        
+        // Priority 1: Check for testing mode
+        const isTestingMode = localStorage.getItem('testing_mode') === 'true';
+        
+        if (isTestingMode) {
+          console.log('AuthContext: Testing mode detected');
+          const testUserData = localStorage.getItem('user_data');
+          const authToken = localStorage.getItem('auth_token') || localStorage.getItem('accessToken');
+          
+          if (testUserData && authToken) {
+            try {
+              const userData = JSON.parse(testUserData);
+              console.log('AuthContext: Loading test user:', userData);
+              setUser(userData);
+              setIsLoading(false);
+              return;
+            } catch (e) {
+              console.error('AuthContext: Error parsing test user data:', e);
+            }
+          } else {
+            console.log('AuthContext: Testing mode but missing data');
+          }
+        }
+        
+        // Priority 2: Check normal authentication
         if (authService.isAuthenticated()) {
+          console.log('AuthContext: User is authenticated, getting profile...');
           const userData = await authService.getProfile();
+          console.log('AuthContext: Got user data:', userData);
           setUser(userData);
+        } else {
+          console.log('AuthContext: User is not authenticated');
+          setUser(null);
         }
       } catch (error) {
-        console.error("Auth check error:", error);
-        authService.logout();
+        console.error("AuthContext: Auth check error:", error);
+        const isTestingMode = localStorage.getItem('testing_mode') === 'true';
+        if (!isTestingMode) {
+          authService.logout();
+        }
         setUser(null);
       } finally {
         setIsLoading(false);
@@ -67,12 +101,23 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     const checkWallet = async () => {
       if (window.ethereum) {
         try {
-          const accounts = await window.ethereum.request({
-            method: "eth_accounts",
-          });
-          const chainId = await window.ethereum.request({
-            method: "eth_chainId",
-          });
+          const accounts = await Promise.race([
+            window.ethereum.request({
+              method: "eth_accounts",
+            }),
+            new Promise((_, reject) => 
+              setTimeout(() => reject(new Error('Initial wallet check timeout')), 5000)
+            )
+          ]) as string[];
+          
+          const chainId = await Promise.race([
+            window.ethereum.request({
+              method: "eth_chainId",
+            }),
+            new Promise((_, reject) => 
+              setTimeout(() => reject(new Error('Initial chain check timeout')), 5000)
+            )
+          ]) as string;
 
           setWallet({
             isConnected: accounts.length > 0,
@@ -130,11 +175,21 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         throw new Error("MetaMask is not installed");
       }
 
-      const accounts = await window.ethereum.request({
-        method: "eth_requestAccounts",
-      });
+      const accounts = await Promise.race([
+        window.ethereum.request({
+          method: "eth_requestAccounts",
+        }),
+        new Promise((_, reject) => 
+          setTimeout(() => reject(new Error('MetaMask connection timeout - please check if MetaMask is unlocked')), 10000)
+        )
+      ]) as string[];
 
-      const chainId = await window.ethereum.request({ method: "eth_chainId" });
+      const chainId = await Promise.race([
+        window.ethereum.request({ method: "eth_chainId" }),
+        new Promise((_, reject) => 
+          setTimeout(() => reject(new Error('Network check timeout')), 5000)
+        )
+      ]) as string;
 
       setWallet({
         isConnected: accounts.length > 0,
@@ -171,15 +226,30 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const logout = async () => {
     try {
-      await authService.logout();
+      console.log('AuthContext: Logging out...');
+      const isTestingMode = localStorage.getItem('testing_mode') === 'true';
+      
+      if (isTestingMode) {
+        console.log('AuthContext: Clearing testing mode data');
+        localStorage.removeItem('testing_mode');
+        localStorage.removeItem('auth_token');
+        localStorage.removeItem('user_data');
+        localStorage.removeItem('accessToken');
+      } else {
+        await authService.logout();
+      }
+      
       setUser(null);
     } catch (error) {
-      console.error("Logout error:", error);
+      console.error("AuthContext: Logout error:", error);
+      setUser(null);
     }
   };
 
   const updateUser = (updatedUser: User) => {
+    console.log('AuthContext: updateUser called with:', updatedUser);
     setUser(updatedUser);
+    setIsLoading(false); // Ensure loading is false when user is set
   };
 
   const value: AuthContextType = {

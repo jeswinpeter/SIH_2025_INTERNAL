@@ -1,5 +1,6 @@
 import apiService from './api.service';
 import { Credential, ApiResponse } from '../types';
+import testingService from './testing.service';
 
 class CredentialService {
   // Issue a new credential (issuer only)
@@ -30,6 +31,21 @@ class CredentialService {
     pagination: any;
   }> {
     try {
+      // Check if we're in testing mode
+      const isTestingMode = localStorage.getItem('testing_mode') === 'true';
+      if (isTestingMode) {
+        const sampleCredentials = testingService.getSampleCredentials();
+        return {
+          credentials: sampleCredentials,
+          pagination: {
+            page: 1,
+            limit: 10,
+            total: sampleCredentials.length,
+            totalPages: 1
+          }
+        };
+      }
+
       // Use the /my endpoint which requires authentication
       const url = `/credentials/my?page=${page}&limit=${limit}`;
 

@@ -32,17 +32,28 @@ class App {
   }
 
   private initializeMiddleware(): void {
-    // Security middleware
-    this.app.use(helmet({
-      contentSecurityPolicy: {
-        directives: {
-          defaultSrc: ["'self'"],
-          styleSrc: ["'self'", "'unsafe-inline'"],
-          scriptSrc: ["'self'"],
-          imgSrc: ["'self'", "data:", "https:"],
+    // Security middleware with development-friendly CSP
+    if (process.env.NODE_ENV === 'production') {
+      this.app.use(helmet({
+        contentSecurityPolicy: {
+          directives: {
+            defaultSrc: ["'self'"],
+            styleSrc: ["'self'", "'unsafe-inline'"],
+            scriptSrc: ["'self'"],
+            imgSrc: ["'self'", "data:", "https:"],
+            connectSrc: ["'self'", "https:"],
+            fontSrc: ["'self'", "https:", "data:"],
+            frameSrc: ["'self'"],
+            objectSrc: ["'none'"],
+          },
         },
-      },
-    }));
+      }));
+    } else {
+      // Development mode - disable CSP to allow dev tools, hot reloading, etc.
+      this.app.use(helmet({
+        contentSecurityPolicy: false,
+      }));
+    }
 
     // CORS configuration
     this.app.use(cors({

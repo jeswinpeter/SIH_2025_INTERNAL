@@ -1,5 +1,6 @@
 import apiService from './api.service';
 import { Institution, InstitutionAnalytics, ApiResponse } from '../types';
+import testingService from './testing.service';
 
 class InstitutionService {
   // Register institution
@@ -31,6 +32,12 @@ class InstitutionService {
   // Get institution profile
   async getProfile(): Promise<Institution> {
     try {
+      // Check if we're in testing mode
+      const isTestingMode = localStorage.getItem('testing_mode') === 'true';
+      if (isTestingMode) {
+        return testingService.getSampleInstitution();
+      }
+
       const response: ApiResponse<Institution> = await apiService.get(
         '/institutions/profile'
       );
@@ -89,6 +96,17 @@ class InstitutionService {
     authorizedAt?: Date;
   }> {
     try {
+      // Check if we're in testing mode
+      const isTestingMode = localStorage.getItem('testing_mode') === 'true';
+      if (isTestingMode) {
+        return {
+          isAuthorized: true,
+          blockchainAuthorized: true,
+          authorizationRequestedAt: new Date('2023-01-15T10:00:00Z'),
+          authorizedAt: new Date('2023-01-16T14:30:00Z')
+        };
+      }
+
       const response: any = await apiService.get(
         '/institutions/authorization-status'
       );
@@ -140,6 +158,12 @@ class InstitutionService {
   // Get institution analytics
   async getAnalytics(): Promise<InstitutionAnalytics> {
     try {
+      // Check if we're in testing mode
+      const isTestingMode = localStorage.getItem('testing_mode') === 'true';
+      if (isTestingMode) {
+        return testingService.getSampleInstitutionAnalytics();
+      }
+
       const response: ApiResponse<InstitutionAnalytics> = await apiService.get(
         '/institutions/analytics'
       );

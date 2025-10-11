@@ -631,6 +631,165 @@ class DatabaseService {
   get client() {
     return this.prisma;
   }
+
+  // User management methods for admin panel
+  async getAllUsers(filters: {
+    page?: number;
+    limit?: number;
+    userType?: string;
+    search?: string;
+    isActive?: boolean;
+  } = {}) {
+    const {
+      page = 1,
+      limit = 10,
+      userType,
+      search,
+      isActive
+    } = filters;
+
+    const offset = (page - 1) * limit;
+    const where: any = {};
+
+    if (userType && userType !== 'ALL') {
+      where.userType = userType;
+    }
+
+    if (search) {
+      where.OR = [
+        { walletAddress: { contains: search, mode: 'insensitive' } },
+        { email: { contains: search, mode: 'insensitive' } }
+      ];
+    }
+
+    if (isActive !== undefined) {
+      where.isActive = isActive;
+    }
+
+    const [users, total] = await Promise.all([
+      this.prisma.user.findMany({
+        where,
+        include: {
+          profile: true,
+          institution: true,
+          _count: {
+            select: {
+              credentials: true
+            }
+          }
+        },
+        orderBy: { createdAt: 'desc' },
+        skip: offset,
+        take: limit
+      }),
+      this.prisma.user.count({ where })
+    ]);
+
+    return {
+      users,
+      total,
+      page,
+      totalPages: Math.ceil(total / limit)
+    };
+  }
+
+  async getAdminUsers() {
+    return this.prisma.user.findMany({
+      where: { userType: 'ADMIN' },
+      include: {
+        profile: true,
+        _count: {
+          select: {
+            credentials: true
+          }
+        }
+      },
+      orderBy: { createdAt: 'desc' }
+    });
+  }
+
+  // Platform statistics methods
+  async getPlatformStats() {
+    const [
+      totalUsers,
+      totalInstitutions,
+      authorizedInstitutions,
+      totalCredentials,
+      activeUsers,
+      recentLogins
+    ] = await Promise.all([
+      this.prisma.user.count(),
+      this.prisma.institution.count(),
+      this.prisma.institution.count({ where: { isAuthorized: true } }),
+      this.prisma.credential.count(),
+      this.prisma.user.count({ where: { isActive: true } }),
+      this.prisma.user.count({
+        where: {
+          lastLoginAt: {
+            gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) // Last 30 days
+          }
+        }
+      })
+    ]);
+
+    // Get user type breakdown
+    const userTypeStats = await this.prisma.user.groupBy({
+      by: ['userType'],
+      _count: {
+        id: true
+      }
+    });
+
+    // Get institution type breakdown (if institutions have types)
+    const institutionStats = await this.prisma.institution.findMany({
+      select: {
+        isAuthorized: true
+      }
+    });
+
+    // Get monthly growth data for the last 6 months
+    const sixMonthsAgo = new Date();
+    sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
+
+    const monthlyUserGrowth = await this.prisma.$queryRaw`
+      SELECT 
+        DATE_TRUNC('month', "createdAt") as month,
+        COUNT(*)::int as count
+      FROM "User" 
+      WHERE "createdAt" >= ${sixMonthsAgo}
+      GROUP BY DATE_TRUNC('month', "createdAt")
+      ORDER BY month
+    `;
+
+    const monthlyInstitutionGrowth = await this.prisma.$queryRaw`
+      SELECT 
+        DATE_TRUNC('month', "createdAt") as month,
+        COUNT(*)::int as count
+      FROM "Institution" 
+      WHERE "createdAt" >= ${sixMonthsAgo}
+      GROUP BY DATE_TRUNC('month', "createdAt")
+      ORDER BY month
+    `;
+
+    return {
+      platform: {
+        totalUsers,
+        totalInstitutions,
+        authorizedInstitutions,
+        totalCredentials,
+        activeUsers,
+        recentLogins
+      },
+      userTypes: userTypeStats.reduce((acc: any, stat) => {
+        acc[stat.userType] = stat._count.id;
+        return acc;
+      }, {}),
+      growth: {
+        users: monthlyUserGrowth,
+        institutions: monthlyInstitutionGrowth
+      }
+    };
+  }
 }
 
 // Export singleton instance

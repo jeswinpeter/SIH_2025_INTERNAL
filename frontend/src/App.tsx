@@ -17,6 +17,11 @@ import IssueCredentialPage from "./pages/IssueCredentialPage";
 import IssuedCredentialsPage from "./pages/IssuedCredentialsPage";
 import InstitutionProfilePage from "./pages/InstitutionProfilePage";
 import VerificationStatusPage from "./pages/VerificationStatusPage";
+// Admin pages
+import AdminDashboard from "./pages/AdminDashboard";
+import InstitutionManagement from "./pages/InstitutionManagement";
+import InstitutionDetailPage from "./pages/InstitutionDetailPage";
+import AdminRoute from "./components/AdminRoute";
 import "./App.css";
 
 // Create a client
@@ -70,6 +75,11 @@ function App() {
                   path="/institution/verification-status"
                   element={<VerificationStatusPage />}
                 />
+
+                {/* Admin Routes */}
+                <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
+                <Route path="/admin/institutions" element={<AdminRoute><InstitutionManagement /></AdminRoute>} />
+                <Route path="/admin/institutions/:institutionId" element={<AdminRoute><InstitutionDetailPage /></AdminRoute>} />
               </Routes>
             </main>
             <Toaster

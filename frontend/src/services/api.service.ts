@@ -17,7 +17,8 @@ class ApiService {
     // Request interceptor to add auth token
     this.api.interceptors.request.use(
       (config) => {
-        const token = localStorage.getItem('accessToken');
+        // Check for regular auth token first, then test auth token
+        const token = localStorage.getItem('accessToken') || localStorage.getItem('auth_token');
         if (token) {
           config.headers.Authorization = `Bearer ${token}`;
         }
@@ -77,7 +78,8 @@ class ApiService {
 
   // Get auth token
   getAuthToken(): string | null {
-    return localStorage.getItem('accessToken');
+    // Check for regular auth token first, then test auth token
+    return localStorage.getItem('accessToken') || localStorage.getItem('auth_token');
   }
 }
 

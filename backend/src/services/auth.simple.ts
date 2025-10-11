@@ -115,10 +115,13 @@ export class AuthService {
       let user = await databaseService.findUserByWallet(walletAddress);
       
       if (!user) {
+        // Determine user type - check if this is the admin wallet
+        const userType = walletAddress.toLowerCase() === config.ADMIN_WALLET.toLowerCase() ? 'ADMIN' : 'STUDENT';
+        
         // Create new user
         user = await databaseService.createUser({
           walletAddress,
-          userType: 'STUDENT', // Default role
+          userType,
         });
 
         // Create default profile
@@ -126,8 +129,14 @@ export class AuthService {
           isPublic: true,
         });
 
-        logger.info(`New user created: ${walletAddress}`);
+        logger.info(`New user created: ${walletAddress} with role: ${userType}`);
       } else {
+        // Check if this user should be admin but isn't yet
+        if (walletAddress.toLowerCase() === config.ADMIN_WALLET.toLowerCase() && user.userType !== 'ADMIN') {
+          user = await databaseService.updateUser(user.id, { userType: 'ADMIN' });
+          logger.info(`User promoted to admin: ${walletAddress}`);
+        }
+        
         // Update last login
         await databaseService.updateUserLastLogin(user.id);
       }

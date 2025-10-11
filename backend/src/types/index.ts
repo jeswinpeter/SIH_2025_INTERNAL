@@ -101,6 +101,9 @@ export interface InstitutionUpdateData {
   address?: string;
   contactPerson?: string;
   logo?: string;
+  verificationStatus?: string;
+  verificationNotes?: string;
+  reviewedAt?: Date;
   authorizationRequestedAt?: Date;
   authorizedAt?: Date;
   updatedAt?: Date;

@@ -7,7 +7,10 @@ import DashboardHeader from "../components/DashboardHeader";
 const DashboardPage: React.FC = () => {
   const { user, isLoading } = useAuth();
 
+  console.log('DashboardPage: Rendering with user:', user, 'loading:', isLoading);
+
   if (isLoading) {
+    console.log('DashboardPage: Still loading...');
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary-600"></div>
@@ -16,7 +19,16 @@ const DashboardPage: React.FC = () => {
   }
 
   if (!user) {
+    console.log('DashboardPage: No user, redirecting to login');
     return <Navigate to="/login" replace />;
+  }
+
+  console.log('DashboardPage: User authenticated:', user.userType);
+
+  // Redirect admin users to the dedicated admin dashboard
+  if (user.userType === "ADMIN") {
+    console.log('DashboardPage: Admin user, redirecting to admin dashboard');
+    return <Navigate to="/admin" replace />;
   }
 
   const stats = [
@@ -178,38 +190,6 @@ const DashboardPage: React.FC = () => {
                     </h4>
                     <p className="text-sm text-gray-500">
                       View credential issuance statistics
-                    </p>
-                  </div>
-                </>
-              )}
-
-              {user.userType === "ADMIN" && (
-                <>
-                  <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 hover:border-primary-500 transition-colors cursor-pointer">
-                    <Building2 className="h-8 w-8 text-gray-400 mb-2" />
-                    <h4 className="text-sm font-medium text-gray-900">
-                      Manage Institutions
-                    </h4>
-                    <p className="text-sm text-gray-500">
-                      Authorize and manage institutions
-                    </p>
-                  </div>
-                  <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 hover:border-primary-500 transition-colors cursor-pointer">
-                    <Users className="h-8 w-8 text-gray-400 mb-2" />
-                    <h4 className="text-sm font-medium text-gray-900">
-                      User Management
-                    </h4>
-                    <p className="text-sm text-gray-500">
-                      Manage platform users
-                    </p>
-                  </div>
-                  <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 hover:border-primary-500 transition-colors cursor-pointer">
-                    <TrendingUp className="h-8 w-8 text-gray-400 mb-2" />
-                    <h4 className="text-sm font-medium text-gray-900">
-                      Platform Stats
-                    </h4>
-                    <p className="text-sm text-gray-500">
-                      View platform-wide statistics
                     </p>
                   </div>
                 </>

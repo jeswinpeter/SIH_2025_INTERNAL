@@ -416,6 +416,58 @@ export class InstitutionService {
   }
 
   /**
+   * Get institution count with optional filters
+   */
+  async getInstitutionCount(filters: {
+    verificationStatus?: string;
+    isAuthorized?: boolean;
+  } = {}): Promise<number> {
+    try {
+      const whereClause: any = {};
+      
+      if (filters.verificationStatus) {
+        whereClause.verificationStatus = filters.verificationStatus;
+      }
+      
+      if (filters.isAuthorized !== undefined) {
+        whereClause.isAuthorized = filters.isAuthorized;
+      }
+
+      const count = await this.prisma.institution.count({
+        where: whereClause
+      });
+
+      return count;
+    } catch (error) {
+      logger.error('Error getting institution count:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Get institution by ID
+   */
+  async getInstitutionById(institutionId: string): Promise<Institution | null> {
+    try {
+      const institution = await this.prisma.institution.findUnique({
+        where: { id: institutionId },
+        include: {
+          user: true
+        }
+      });
+
+      if (!institution) {
+        return null;
+      }
+
+      return this.mapToInstitution(institution, institution.user.walletAddress);
+    } catch (error) {
+      logger.error('Error getting institution by ID:', error);
+      throw error;
+    }
+  }
+
+  /**
    * Cleanup method
    */
   async disconnect() {
