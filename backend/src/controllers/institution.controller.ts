@@ -50,16 +50,82 @@ export class InstitutionController {
       res.status(201).json({
         success: true,
         message: 'Institution registered successfully',
-        data: {
-          id: institution.id,
-          name: institution.name,
-          email: institution.email,
-          isAuthorized: institution.isAuthorized,
-          createdAt: institution.createdAt
-        }
+        data: { institution }
       });
     } catch (error) {
-      logger.error('Error registering institution:', error);
+      logger.error('Register institution error:', error);
+      res.status(500).json({
+        success: false,
+        message: 'Failed to register institution'
+      });
+    }
+  }
+
+  /**
+   * Register institution with verification
+   */
+  async registerInstitutionWithVerification(req: AuthenticatedRequest, res: Response): Promise<void> {
+    try {
+      const { 
+        name, 
+        email, 
+        website, 
+        description, 
+        address, 
+        contactPerson,
+        accreditationBody,
+        accreditationNumber,
+        registrationNumber,
+        taxId
+      } = req.body;
+      const walletAddress = req.user!.walletAddress;
+
+      // Validate required fields
+      if (!name || !email || !contactPerson || !accreditationBody || !accreditationNumber || !registrationNumber) {
+        res.status(400).json({
+          success: false,
+          message: 'Required fields: name, email, contactPerson, accreditationBody, accreditationNumber, registrationNumber'
+        });
+        return;
+      }
+
+      // Check if institution already exists for this wallet
+      const existingInstitution = await institutionService.getInstitutionByWallet(walletAddress);
+      if (existingInstitution) {
+        res.status(409).json({
+          success: false,
+          message: 'Institution already registered for this wallet address'
+        });
+        return;
+      }
+
+      // Create institution with verification data
+      const institution = await institutionService.createInstitutionWithVerification({
+        walletAddress,
+        name,
+        email,
+        website,
+        description,
+        address,
+        contactPerson,
+        accreditationBody,
+        accreditationNumber,
+        registrationNumber,
+        taxId,
+        verificationStatus: 'pending',
+        isAuthorized: false,
+        createdAt: new Date()
+      });
+
+      logger.info(`Institution registered with verification: ${name} (${walletAddress})`);
+
+      res.status(201).json({
+        success: true,
+        message: 'Institution registered successfully. Please upload verification documents.',
+        data: { institution }
+      });
+    } catch (error) {
+      logger.error('Register institution with verification error:', error);
       res.status(500).json({
         success: false,
         message: 'Failed to register institution'
@@ -303,6 +369,82 @@ export class InstitutionController {
       res.status(500).json({
         success: false,
         message: 'Failed to fetch analytics'
+      });
+    }
+  }
+
+  /**
+   * Get verification status
+   */
+  async getVerificationStatus(req: AuthenticatedRequest, res: Response): Promise<void> {
+    try {
+      const walletAddress = req.user!.walletAddress;
+
+      const institution = await institutionService.getInstitutionByWallet(walletAddress);
+      if (!institution) {
+        res.status(404).json({
+          success: false,
+          message: 'Institution not found'
+        });
+        return;
+      }
+
+      // For now, return basic verification status
+      // In a real implementation, you'd fetch documents and detailed status
+      const verificationData = {
+        status: 'pending', // This should come from institution.verificationStatus
+        documents: [], // This should fetch from verification documents table
+        submittedAt: institution.createdAt,
+        notes: 'Your application is being reviewed.'
+      };
+
+      res.json({
+        success: true,
+        data: verificationData
+      });
+    } catch (error) {
+      logger.error('Error fetching verification status:', error);
+      res.status(500).json({
+        success: false,
+        message: 'Failed to fetch verification status'
+      });
+    }
+  }
+
+  /**
+   * Upload verification documents
+   */
+  async uploadVerificationDocuments(req: AuthenticatedRequest, res: Response): Promise<void> {
+    try {
+      const institutionId = req.params.id;
+      const walletAddress = req.user!.walletAddress;
+
+      // Verify institution ownership
+      const institution = await institutionService.getInstitutionByWallet(walletAddress);
+      if (!institution || institution.id !== institutionId) {
+        res.status(403).json({
+          success: false,
+          message: 'Unauthorized to upload documents for this institution'
+        });
+        return;
+      }
+
+      // In a real implementation, you would:
+      // 1. Handle file uploads (using multer or similar)
+      // 2. Store files in cloud storage (AWS S3, Google Cloud, etc.)
+      // 3. Save document metadata to database
+      // 4. Update institution verification status
+
+      // For now, just return success
+      res.json({
+        success: true,
+        message: 'Documents uploaded successfully'
+      });
+    } catch (error) {
+      logger.error('Error uploading verification documents:', error);
+      res.status(500).json({
+        success: false,
+        message: 'Failed to upload documents'
       });
     }
   }

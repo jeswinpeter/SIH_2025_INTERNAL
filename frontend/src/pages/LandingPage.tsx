@@ -230,6 +230,68 @@ const LandingPage: React.FC = () => {
       </div>
 
       {/* CTA Section */}
+      <div className="bg-gray-50">
+        <div className="max-w-7xl mx-auto py-12 px-4 sm:py-16 sm:px-6 lg:py-20 lg:px-8">
+          <div className="lg:grid lg:grid-cols-2 lg:gap-8 lg:items-center">
+            <div>
+              <h2 className="text-3xl font-extrabold text-gray-900 sm:text-4xl">
+                Ready to issue digital credentials?
+              </h2>
+              <p className="mt-3 max-w-3xl text-lg text-gray-500">
+                Join our platform as an institution and start issuing verifiable digital credentials to your students. Secure, trusted, and blockchain-verified.
+              </p>
+              <div className="mt-8 sm:flex">
+                <div className="rounded-md shadow">
+                  <Link
+                    to="/institution/register"
+                    className="flex items-center justify-center px-5 py-3 border border-transparent text-base font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700"
+                  >
+                    <Building2 className="h-5 w-5 mr-2" />
+                    Register Institution
+                  </Link>
+                </div>
+                <div className="mt-3 sm:mt-0 sm:ml-3">
+                  <Link
+                    to="/verify"
+                    className="flex items-center justify-center px-5 py-3 border border-transparent text-base font-medium rounded-md text-primary-700 bg-primary-100 hover:bg-primary-200"
+                  >
+                    Verify Credentials
+                  </Link>
+                </div>
+              </div>
+            </div>
+            <div className="mt-8 lg:mt-0">
+              <div className="bg-white rounded-lg shadow-lg p-6">
+                <h3 className="text-lg font-medium text-gray-900 mb-4">Benefits for Institutions</h3>
+                <ul className="space-y-3">
+                  <li className="flex items-center">
+                    <CheckCircle className="h-5 w-5 text-green-500 mr-3" />
+                    <span className="text-gray-700">Blockchain-secured credentials</span>
+                  </li>
+                  <li className="flex items-center">
+                    <CheckCircle className="h-5 w-5 text-green-500 mr-3" />
+                    <span className="text-gray-700">Instant verification</span>
+                  </li>
+                  <li className="flex items-center">
+                    <CheckCircle className="h-5 w-5 text-green-500 mr-3" />
+                    <span className="text-gray-700">Fraud prevention</span>
+                  </li>
+                  <li className="flex items-center">
+                    <CheckCircle className="h-5 w-5 text-green-500 mr-3" />
+                    <span className="text-gray-700">Global recognition</span>
+                  </li>
+                  <li className="flex items-center">
+                    <CheckCircle className="h-5 w-5 text-green-500 mr-3" />
+                    <span className="text-gray-700">Analytics dashboard</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Final CTA Section */}
       <div className="bg-primary-600">
         <div className="max-w-2xl mx-auto text-center py-16 px-4 sm:py-20 sm:px-6 lg:px-8">
           <h2 className="text-3xl font-extrabold text-white sm:text-4xl">

@@ -33,12 +33,7 @@ class CredentialService {
       // Use the /my endpoint which requires authentication
       const url = `/credentials/my?page=${page}&limit=${limit}`;
 
-      console.log('Fetching credentials from:', url);
-      console.log('Auth token:', localStorage.getItem('accessToken') ? 'Present' : 'Missing');
-
       const response: any = await apiService.get(url);
-
-      console.log('Credentials response:', response);
 
       if (!response.success) {
         throw new Error(response.message || 'Failed to get credentials');
