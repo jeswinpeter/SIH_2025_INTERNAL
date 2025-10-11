@@ -461,6 +461,13 @@ const MyCredentialsPage: React.FC = () => {
                           <code className="ml-2 text-xs bg-gray-100 px-2 py-1 rounded font-mono">
                             {selectedCredential.blockchainTxHash}
                           </code>
+                          <button
+                            onClick={() => navigator.clipboard.writeText(selectedCredential.blockchainTxHash || '')}
+                            className="ml-2 text-xs text-blue-600 hover:text-blue-800 underline"
+                            title="Copy for verification"
+                          >
+                            Copy
+                          </button>
                         </div>
                         <div className="flex items-center text-sm">
                           <Hash className="w-4 h-4 text-gray-500 mr-2" />
@@ -468,6 +475,13 @@ const MyCredentialsPage: React.FC = () => {
                           <code className="ml-2 text-xs bg-gray-100 px-2 py-1 rounded font-mono">
                             {selectedCredential.id}
                           </code>
+                          <button
+                            onClick={() => navigator.clipboard.writeText(selectedCredential.id || '')}
+                            className="ml-2 text-xs text-blue-600 hover:text-blue-800 underline"
+                            title="Copy for verification"
+                          >
+                            Copy
+                          </button>
                         </div>
                       </div>
                     </div>
@@ -485,6 +499,16 @@ const MyCredentialsPage: React.FC = () => {
                 >
                   <Download className="w-4 h-4 mr-2" />
                   Download Credential
+                </Button>
+                <Button 
+                  variant="secondary" 
+                  onClick={() => {
+                    // Navigate to verify page with pre-filled hash
+                    window.open(`/verify?hash=${selectedCredential.blockchainTxHash || selectedCredential.id}`, '_blank');
+                  }}
+                >
+                  <Shield className="w-4 h-4 mr-2" />
+                  Verify
                 </Button>
                 <Button variant="secondary" onClick={closeModal}>
                   Close

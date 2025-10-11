@@ -349,16 +349,35 @@ class TestingService {
   }
 
   getSampleInstitutionAnalytics(): InstitutionAnalytics {
+    // Get credentials generated through the testing form
+    const testCredentials = JSON.parse(localStorage.getItem('test_credentials') || '[]');
+    const baseCredentialsCount = 127; // Base number for demo purposes
+    const totalCredentialsIssued = baseCredentialsCount + testCredentials.length;
+
+    // Count credentials by type
+    const credentialsByType: { [key: string]: number } = {
+      'Certificate': 45,
+      'Diploma': 32,
+      'Professional Certification': 28,
+      'Course Completion': 22
+    };
+
+    // Add test credentials to the count
+    testCredentials.forEach((cred: any) => {
+      const type = cred.metadata?.credentialType || 'Course Certificate';
+      credentialsByType[type] = (credentialsByType[type] || 0) + 1;
+    });
+
+    // Calculate unique students served (unique wallet addresses)
+    const uniqueStudents = new Set(testCredentials.map((cred: any) => cred.holderAddress));
+    const baseStudentsServed = 89; // Base number for demo purposes
+    const studentsServed = baseStudentsServed + uniqueStudents.size;
+
     return {
-      totalCredentialsIssued: 127,
-      credentialsByType: {
-        'Certificate': 45,
-        'Diploma': 32,
-        'Professional Certification': 28,
-        'Course Completion': 22
-      },
-      recentIssuances: 15,
-      studentsServed: 89
+      totalCredentialsIssued,
+      credentialsByType,
+      recentIssuances: Math.min(15 + testCredentials.length, totalCredentialsIssued),
+      studentsServed
     };
   }
 

@@ -12,6 +12,8 @@ import {
   FileText,
   TrendingUp,
   Eye,
+  TestTube,
+  UserPlus,
 } from "lucide-react";
 import institutionService from "../services/institution.service";
 import { Institution, InstitutionAnalytics } from "../types";
@@ -35,8 +37,25 @@ const InstitutionDashboard: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [requestingAuth, setRequestingAuth] = useState(false);
 
+  // Testing mode state
+  const [isTestingMode, setIsTestingMode] = useState(false);
+  const [showStudentForm, setShowStudentForm] = useState(false);
+  const [issuingCredential, setIssuingCredential] = useState(false);
+  const [studentFormData, setStudentFormData] = useState({
+    studentName: '',
+    walletAddress: '',
+    course: '',
+    grade: '',
+    gpa: '',
+    credits: '',
+    skills: '',
+    description: ''
+  });
+
   useEffect(() => {
     loadDashboardData();
+    // Check if we're in testing mode
+    setIsTestingMode(localStorage.getItem('testing_mode') === 'true');
   }, []);
 
   const loadDashboardData = async () => {
@@ -97,6 +116,72 @@ const InstitutionDashboard: React.FC = () => {
     if (authStatus.authorizationRequestedAt)
       return <Clock className="h-5 w-5" />;
     return <AlertCircle className="h-5 w-5" />;
+  };
+
+  // Testing mode functions
+  const handleStudentFormChange = (field: string, value: string) => {
+    setStudentFormData(prev => ({
+      ...prev,
+      [field]: value
+    }));
+  };
+
+  const generateSampleCredential = async () => {
+    if (!studentFormData.studentName || !studentFormData.walletAddress || !studentFormData.course) {
+      toast.error('Please fill in the required fields (Student Name, Wallet Address, Course)');
+      return;
+    }
+
+    setIssuingCredential(true);
+    try {
+      // Create a sample credential with the provided data
+      const credentialData = {
+        holderAddress: studentFormData.walletAddress,
+        metadata: {
+          course: studentFormData.course,
+          institution: institution?.name || "Sample University",
+          studentName: studentFormData.studentName,
+          completionDate: new Date().toISOString().split('T')[0],
+          certificateId: `CERT-${Date.now()}`,
+          grade: studentFormData.grade || "A",
+          gpa: parseFloat(studentFormData.gpa) || 4.0,
+          credits: parseInt(studentFormData.credits) || 3,
+          skills: studentFormData.skills ? studentFormData.skills.split(',').map(s => s.trim()) : [],
+          description: studentFormData.description || `Certificate for completion of ${studentFormData.course}`,
+          courseDescription: `Course completion certificate for ${studentFormData.course}`,
+          instructorName: "Test Instructor",
+          credentialType: "Course Certificate"
+        }
+      };
+
+      // Store in localStorage for testing (simulating blockchain storage)
+      const existingCredentials = JSON.parse(localStorage.getItem('test_credentials') || '[]');
+      existingCredentials.push(credentialData);
+      localStorage.setItem('test_credentials', JSON.stringify(existingCredentials));
+
+      toast.success(`Credential generated successfully for ${studentFormData.studentName}!`);
+      
+      // Reset form
+      setStudentFormData({
+        studentName: '',
+        walletAddress: '',
+        course: '',
+        grade: '',
+        gpa: '',
+        credits: '',
+        skills: '',
+        description: ''
+      });
+      setShowStudentForm(false);
+
+      // Refresh analytics to show updated numbers
+      loadDashboardData();
+    } catch (error) {
+      console.error('Error generating credential:', error);
+      toast.error('Failed to generate credential');
+    } finally {
+      setIssuingCredential(false);
+    }
   };
 
   if (loading) {
@@ -308,6 +393,181 @@ const InstitutionDashboard: React.FC = () => {
             </div>
           </div>
         </div>
+
+        {/* Testing Mode - Sample Student Data Entry */}
+        {isTestingMode && (
+          <div className="bg-gradient-to-r from-purple-50 to-blue-50 rounded-lg shadow p-6 mb-8 border border-purple-200">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center">
+                <TestTube className="h-6 w-6 text-purple-600 mr-3" />
+                <div>
+                  <h3 className="text-lg font-medium text-purple-900">
+                    Testing Mode - Generate Sample Credentials
+                  </h3>
+                  <p className="text-sm text-purple-700">
+                    Enter student data to generate sample credentials for testing
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setShowStudentForm(!showStudentForm)}
+                className="inline-flex items-center px-4 py-2 border border-purple-300 rounded-md shadow-sm text-sm font-medium text-purple-700 bg-white hover:bg-purple-50"
+              >
+                <UserPlus className="h-4 w-4 mr-2" />
+                {showStudentForm ? 'Hide Form' : 'Add Student'}
+              </button>
+            </div>
+
+            {showStudentForm && (
+              <div className="bg-white rounded-lg p-6 border border-purple-200">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Student Name *
+                    </label>
+                    <input
+                      type="text"
+                      value={studentFormData.studentName}
+                      onChange={(e) => handleStudentFormChange('studentName', e.target.value)}
+                      placeholder="e.g., John Doe"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Student Wallet Address *
+                    </label>
+                    <input
+                      type="text"
+                      value={studentFormData.walletAddress}
+                      onChange={(e) => handleStudentFormChange('walletAddress', e.target.value)}
+                      placeholder="0x..."
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Course Name *
+                    </label>
+                    <input
+                      type="text"
+                      value={studentFormData.course}
+                      onChange={(e) => handleStudentFormChange('course', e.target.value)}
+                      placeholder="e.g., Web3 Development Bootcamp"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Grade
+                    </label>
+                    <select
+                      value={studentFormData.grade}
+                      onChange={(e) => handleStudentFormChange('grade', e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                    >
+                      <option value="">Select Grade</option>
+                      <option value="A+">A+</option>
+                      <option value="A">A</option>
+                      <option value="A-">A-</option>
+                      <option value="B+">B+</option>
+                      <option value="B">B</option>
+                      <option value="B-">B-</option>
+                      <option value="C+">C+</option>
+                      <option value="C">C</option>
+                      <option value="Pass">Pass</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      GPA
+                    </label>
+                    <input
+                      type="number"
+                      step="0.1"
+                      min="0"
+                      max="4"
+                      value={studentFormData.gpa}
+                      onChange={(e) => handleStudentFormChange('gpa', e.target.value)}
+                      placeholder="e.g., 3.8"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Credits
+                    </label>
+                    <input
+                      type="number"
+                      min="1"
+                      value={studentFormData.credits}
+                      onChange={(e) => handleStudentFormChange('credits', e.target.value)}
+                      placeholder="e.g., 3"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                    />
+                  </div>
+
+                  <div className="md:col-span-2">
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Skills (comma-separated)
+                    </label>
+                    <input
+                      type="text"
+                      value={studentFormData.skills}
+                      onChange={(e) => handleStudentFormChange('skills', e.target.value)}
+                      placeholder="e.g., React, Blockchain, Solidity"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                    />
+                  </div>
+
+                  <div className="md:col-span-2">
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Description
+                    </label>
+                    <textarea
+                      value={studentFormData.description}
+                      onChange={(e) => handleStudentFormChange('description', e.target.value)}
+                      placeholder="Brief description of the course and achievements..."
+                      rows={3}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex justify-end space-x-3 mt-6">
+                  <button
+                    onClick={() => setShowStudentForm(false)}
+                    className="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={generateSampleCredential}
+                    disabled={issuingCredential}
+                    className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-purple-600 hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {issuingCredential ? (
+                      <>
+                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                        Generating...
+                      </>
+                    ) : (
+                      <>
+                        <Award className="h-4 w-4 mr-2" />
+                        Generate Credential
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Credentials by Type */}
         {analytics?.credentialsByType &&

@@ -35,13 +35,58 @@ class CredentialService {
       const isTestingMode = localStorage.getItem('testing_mode') === 'true';
       if (isTestingMode) {
         const sampleCredentials = testingService.getSampleCredentials();
+        
+        // Get dynamically generated test credentials from localStorage
+        const testCredentials = JSON.parse(localStorage.getItem('test_credentials') || '[]');
+        
+        // Get the current user's wallet address from localStorage
+        const userData = JSON.parse(localStorage.getItem('user_data') || '{}');
+        const currentUserWallet = userData.walletAddress;
+        
+        // Filter test credentials for current user only
+        const userTestCredentials = testCredentials.filter((cred: any) => 
+          cred.holderAddress && currentUserWallet && 
+          cred.holderAddress.toLowerCase() === currentUserWallet.toLowerCase()
+        );
+        
+        // Convert test credentials to the same format as sample credentials
+        const formattedTestCredentials = userTestCredentials.map((cred: any, index: number) => ({
+          id: `test-cred-${Date.now()}-${index}`,
+          holderAddress: cred.holderAddress,
+          issuerAddress: '0x1234567890123456789012345678901234567890', // Sample institution address
+          metadata: cred.metadata,
+          blockchainTxHash: `0x${Math.random().toString(16).substring(2, 42)}`, // Mock hash
+          isRevoked: false,
+          createdAt: new Date(),
+          issuer: {
+            id: 'inst_001',
+            name: cred.metadata.institution || 'Sample University',
+            logo: 'https://example.com/logo.png'
+          }
+        }));
+        
+        // For the student dashboard, only show credentials for the current user
+        // Sample credentials are already filtered in testingService.getSampleCredentials()
+        let allCredentials = [];
+        if (currentUserWallet) {
+          // Filter sample credentials for current user
+          const userSampleCredentials = sampleCredentials.filter((cred: any) => 
+            cred.holderAddress && 
+            cred.holderAddress.toLowerCase() === currentUserWallet.toLowerCase()
+          );
+          allCredentials = [...userSampleCredentials, ...formattedTestCredentials];
+        } else {
+          // If no current user, show all (for admin/institution view)
+          allCredentials = [...sampleCredentials, ...formattedTestCredentials];
+        }
+        
         return {
-          credentials: sampleCredentials,
+          credentials: allCredentials,
           pagination: {
             page: 1,
             limit: 10,
-            total: sampleCredentials.length,
-            totalPages: 1
+            total: allCredentials.length,
+            totalPages: Math.ceil(allCredentials.length / 10)
           }
         };
       }
@@ -69,6 +114,61 @@ class CredentialService {
     blockchain?: any;
   }> {
     try {
+      // Check if we're in testing mode
+      const isTestingMode = localStorage.getItem('testing_mode') === 'true';
+      if (isTestingMode) {
+        // Get all available credentials in testing mode
+        const sampleCredentials = testingService.getSampleCredentials();
+        const testCredentials = JSON.parse(localStorage.getItem('test_credentials') || '[]');
+        
+        // Convert test credentials to the same format as sample credentials
+        const formattedTestCredentials = testCredentials.map((cred: any, index: number) => ({
+          id: `test-cred-${Date.now()}-${index}`,
+          holderAddress: cred.holderAddress,
+          issuerAddress: '0x1234567890123456789012345678901234567890',
+          metadata: cred.metadata,
+          blockchainTxHash: `0x${Math.random().toString(16).substring(2, 42)}`,
+          isRevoked: false,
+          createdAt: new Date(),
+          issuer: {
+            id: 'inst_001',
+            name: cred.metadata.institution || 'Sample University',
+            logo: 'https://example.com/logo.png'
+          }
+        }));
+        
+        const allCredentials = [...sampleCredentials, ...formattedTestCredentials];
+        
+        // Try to find a credential that matches the hash
+        // In testing mode, we'll accept the credential ID, transaction hash, or a partial match
+        const matchedCredential = allCredentials.find(cred => 
+          cred.id === credentialHash ||
+          cred.blockchainTxHash === credentialHash ||
+          cred.blockchainTxHash?.toLowerCase().includes(credentialHash.toLowerCase()) ||
+          cred.id.toLowerCase().includes(credentialHash.toLowerCase())
+        );
+        
+        if (matchedCredential) {
+          return {
+            isValid: true,
+            credential: matchedCredential,
+            blockchain: {
+              transactionHash: matchedCredential.blockchainTxHash,
+              blockNumber: Math.floor(Math.random() * 1000000) + 18000000,
+              gasUsed: '85000',
+              status: 'confirmed',
+              timestamp: matchedCredential.createdAt
+            }
+          };
+        } else {
+          return {
+            isValid: false,
+            credential: null,
+            blockchain: null
+          };
+        }
+      }
+
       const response: any = await apiService.post('/credentials/verify', {
         credentialHash,
       });

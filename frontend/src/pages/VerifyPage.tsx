@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import credentialService from "../services/credential.service";
 import { Credential } from "../types";
 import Button from "../components/Button";
@@ -16,6 +17,7 @@ import {
 } from "lucide-react";
 
 const VerifyPage: React.FC = () => {
+  const [searchParams] = useSearchParams();
   const [credentialHash, setCredentialHash] = useState("");
   const [verificationResult, setVerificationResult] = useState<{
     credential: Credential | null;
@@ -24,6 +26,14 @@ const VerifyPage: React.FC = () => {
   } | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Check for pre-filled hash from URL parameters
+  useEffect(() => {
+    const hashParam = searchParams.get('hash');
+    if (hashParam) {
+      setCredentialHash(hashParam);
+    }
+  }, [searchParams]);
 
   const handleVerifyCredential = async () => {
     if (!credentialHash.trim()) {
