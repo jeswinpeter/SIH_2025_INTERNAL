@@ -43,12 +43,12 @@ const CredentialQRCode: React.FC<CredentialQRCodeProps> = ({
   };
 
   const verificationUrl = getVerificationUrl();
-  
+
   // Debug: Log the generated URL
-  console.log('QR Code URL:', verificationUrl);
-  console.log('Environment Network Host:', process.env.REACT_APP_NETWORK_HOST);
-  console.log('Current hostname:', window.location.hostname);
-  console.log('Credential Hash:', credentialHash);
+  console.log("QR Code URL:", verificationUrl);
+  console.log("Environment Network Host:", process.env.REACT_APP_NETWORK_HOST);
+  console.log("Current hostname:", window.location.hostname);
+  console.log("Credential Hash:", credentialHash);
 
   const QRCodeElement = (
     <div className={`qr-code-container ${className}`}>
@@ -108,15 +108,17 @@ const CredentialQRCode: React.FC<CredentialQRCodeProps> = ({
                   includeMargin={true}
                   className="border border-gray-200 rounded-lg mx-auto"
                 />
-                
-                {window.location.hostname === 'localhost' ? (
+
+                {window.location.hostname === "localhost" ? (
                   <div className="mt-4">
                     <p className="text-sm text-amber-600 mb-2">
                       📱 <strong>For Mobile Verification:</strong>
                     </p>
                     <p className="text-xs text-gray-600 mb-3">
-                      1. Copy the link below<br/>
-                      2. Send it to your phone (text/email)<br/>
+                      1. Copy the link below
+                      <br />
+                      2. Send it to your phone (text/email)
+                      <br />
                       3. Open the link on your phone's browser
                     </p>
                   </div>
