@@ -448,7 +448,7 @@ REACT_APP_CONTRACT_ADDRESS="0xA1B7563567dF04ee5AE830ed9e3892d274a3EbA8"
 ### **Quick Testing (No Backend Required)**
 
 1. Visit http://localhost:3000
-2. Click "Enable testing mode"  
+2. Click "Enable testing mode"
 3. Use role-based login buttons:
    - **Admin Dashboard** - Platform management
    - **Institution Dashboard** - Issue credentials

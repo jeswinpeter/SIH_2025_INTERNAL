@@ -122,6 +122,7 @@ BlockMaash includes a comprehensive testing mode that allows you to explore all 
 ### **Quick Testing Setup**
 
 1. **Start Frontend Only**
+
 ```bash
 cd frontend
 npm start
@@ -129,6 +130,7 @@ npm start
 ```
 
 2. **Enable Testing Mode**
+
 - Click "Enable testing mode" on the login page
 - Use role-based login buttons:
   - **Admin Dashboard** - Platform management & user oversight
@@ -143,17 +145,16 @@ npm start
 ✅ **Real-time Analytics** - Dashboard stats update dynamically  
 ✅ **Credential Verification** - Full verification system  
 ✅ **Institution Tools** - Generate credentials with custom student data  
-✅ **Persistent Storage** - Test data saved across sessions  
+✅ **Persistent Storage** - Test data saved across sessions
 
 ### **Testing Workflows**
 
 1. **Institution Workflow**:
    - Login as Institution → Generate student credentials → View analytics
-   
 2. **Student Workflow**:
    - Login as Student → View credentials → Copy verification hashes
-   
 3. **Verification Workflow**:
+
    - Navigate to `/verify` → Paste credential hash → View verification results
 
 4. **Admin Workflow**:
