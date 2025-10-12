@@ -27,16 +27,20 @@ const VerifyPage: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Check for pre-filled hash from URL parameters
+  // Check for pre-filled hash from URL parameters and auto-verify
   useEffect(() => {
     const hashParam = searchParams.get("hash");
     if (hashParam) {
       setCredentialHash(hashParam);
+      // Auto-verify when hash comes from QR code
+      setTimeout(() => {
+        handleVerifyCredentialWithHash(hashParam);
+      }, 100);
     }
   }, [searchParams]);
 
-  const handleVerifyCredential = async () => {
-    if (!credentialHash.trim()) {
+  const handleVerifyCredentialWithHash = async (hash: string) => {
+    if (!hash.trim()) {
       setError("Please enter a credential hash");
       return;
     }
@@ -46,9 +50,7 @@ const VerifyPage: React.FC = () => {
       setError(null);
       setVerificationResult(null);
 
-      const result = await credentialService.verifyCredential(
-        credentialHash.trim()
-      );
+      const result = await credentialService.verifyCredential(hash.trim());
 
       setVerificationResult({
         credential: result.credential,
@@ -61,6 +63,10 @@ const VerifyPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleVerifyCredential = async () => {
+    await handleVerifyCredentialWithHash(credentialHash);
   };
 
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {

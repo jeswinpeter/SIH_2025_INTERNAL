@@ -4,6 +4,7 @@ import credentialService from "../services/credential.service";
 import { Credential } from "../types";
 import Button from "../components/Button";
 import LoadingSpinner from "../components/LoadingSpinner";
+import CredentialQRCode from "../components/CredentialQRCode";
 import { FileText, Download, Shield, Calendar, User, Hash } from "lucide-react";
 
 const MyCredentialsPage: React.FC = () => {
@@ -311,6 +312,18 @@ const MyCredentialsPage: React.FC = () => {
                         <Download className="w-4 h-4" />
                       </Button>
                     </div>
+
+                    {/* QR Code for verification */}
+                    <div className="mt-4 pt-4 border-t border-gray-200">
+                      <CredentialQRCode
+                        credentialHash={
+                          credential.blockchainTxHash || credential.id
+                        }
+                        credentialId={credential.id}
+                        size={64}
+                        showModal={true}
+                      />
+                    </div>
                   </div>
                 </div>
               ))}
@@ -495,6 +508,35 @@ const MyCredentialsPage: React.FC = () => {
                     </div>
                   </div>
                 )}
+
+                {/* QR Code for verification */}
+                <div>
+                  <h3 className="text-sm font-medium text-gray-500 uppercase tracking-wide mb-3">
+                    QR Code Verification
+                  </h3>
+                  <div className="flex flex-col sm:flex-row gap-4 items-start">
+                    <CredentialQRCode
+                      credentialHash={
+                        selectedCredential.blockchainTxHash ||
+                        selectedCredential.id
+                      }
+                      credentialId={selectedCredential.id}
+                      size={128}
+                      className="self-center sm:self-start"
+                    />
+                    <div className="flex-1">
+                      <p className="text-sm text-gray-600 mb-2">
+                        Scan this QR code with any QR code reader to instantly
+                        verify this credential.
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        The QR code contains a verification link that will open
+                        in a browser and automatically validate this credential
+                        on the blockchain.
+                      </p>
+                    </div>
+                  </div>
+                </div>
               </div>
 
               <div className="flex space-x-3 mt-8">
