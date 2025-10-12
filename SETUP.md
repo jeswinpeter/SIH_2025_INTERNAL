@@ -60,11 +60,42 @@ cd frontend
 # Install dependencies
 npm install
 
+# Setup environment (optional)
+cp .env.example .env
+
 # Start frontend application
 npm start
 ```
 
 **✅ Frontend running at**: http://localhost:3000
+
+## 🧪 **Testing Mode (Recommended for Development)**
+
+For the fastest development experience, you can skip the backend and use testing mode:
+
+### **Frontend-Only Setup**
+
+```bash
+# Clone repository
+git clone https://github.com/VasudevNairP/BlockMaash_dapp.git
+cd BlockMaash_dapp/frontend
+
+# Install and start
+npm install
+npm start
+
+# Visit http://localhost:3000
+# Click "Enable testing mode" on login page
+```
+
+### **Testing Mode Features**
+
+- ✅ **No Backend Required** - Complete offline functionality
+- ✅ **Role-Based Testing** - Admin, Institution, Student dashboards
+- ✅ **Sample Data Generation** - Create realistic test credentials
+- ✅ **Credential Verification** - Full verification workflow
+- ✅ **Cross-Dashboard Integration** - Data flows between all roles
+- ✅ **Persistent Storage** - Test data saved in localStorage
 
 ## ⚙️ **Detailed Configuration**
 
@@ -99,19 +130,19 @@ FRONTEND_URL="http://localhost:3000"
 
 ### **Frontend Environment Variables**
 
-Create `frontend/.env`:
+Create `frontend/.env` (optional - defaults work for most development):
 
 ```bash
 # API Configuration
 REACT_APP_API_URL="http://localhost:5001/api"
 
-# Blockchain Configuration (Optional)
+# Blockchain Configuration
 REACT_APP_CONTRACT_ADDRESS="0xA1B7563567dF04ee5AE830ed9e3892d274a3EbA8"
 REACT_APP_NETWORK_NAME="polygon-amoy"
 
 # Feature Flags
 REACT_APP_ENABLE_BLOCKCHAIN="true"
-REACT_APP_ENABLE_FILE_UPLOAD="true"
+REACT_APP_ENABLE_TESTING_MODE="true"
 ```
 
 ## 🗄️ **Database Setup**
@@ -411,14 +442,25 @@ REACT_APP_CONTRACT_ADDRESS="0xA1B7563567dF04ee5AE830ed9e3892d274a3EbA8"
 - **Frontend**: http://localhost:3000
 - **Backend API**: http://localhost:5001/api
 - **Health Check**: http://localhost:5001/health
-- **Debug Page**: http://localhost:3000/debug
 
 ## 🧪 Testing
+
+### **Quick Testing (No Backend Required)**
+
+1. Visit http://localhost:3000
+2. Click "Enable testing mode"  
+3. Use role-based login buttons:
+   - **Admin Dashboard** - Platform management
+   - **Institution Dashboard** - Issue credentials
+   - **Student Dashboard** - View credentials
+4. Test complete workflows offline
+
+### **Full Backend Testing**
 
 1. Install MetaMask browser extension
 2. Switch to Polygon Amoy testnet
 3. Get test MATIC from faucet
-4. Connect wallet on http://localhost:3000/debug
+4. Connect wallet on http://localhost:3001
 5. Test authentication flow
 
 ## 📁 Project Structure
@@ -448,10 +490,12 @@ BlockMaash_dapp/
 
 ### Common Issues
 
-1. **Port already in use**: Kill processes on ports 3000/5001
+1. **Port already in use**: Kill processes on ports 3001/5001
 2. **MetaMask not detected**: Install MetaMask extension
 3. **Database errors**: Run `npm run db:push` in backend
 4. **CORS errors**: Check ALLOWED_ORIGINS in backend .env
+5. **Backend connection failed**: Use testing mode for development
+6. **Testing mode not showing**: Ensure NODE_ENV=development
 
 ### Debug Commands
 
@@ -466,4 +510,34 @@ pkill -f "react-scripts"
 
 # Reset database
 cd backend && npx prisma db push --force-reset
+
+# Clear browser storage (for testing mode issues)
+# Open DevTools > Application > Storage > Clear storage
 ```
+
+### Testing Mode Troubleshooting
+
+If testing mode isn't working properly:
+
+```bash
+# 1. Clear browser localStorage
+localStorage.clear()
+
+# 2. Ensure development mode
+process.env.NODE_ENV === 'development'
+
+# 3. Check console for errors
+# Open DevTools > Console
+
+# 4. Restart frontend
+cd frontend && npm start
+```
+
+### Backend Issues
+
+If you're getting "Backend server is not available" errors:
+
+1. **Use Testing Mode**: Click "Enable testing mode" on login page
+2. **Start Backend**: `cd backend && npm run dev`
+3. **Check Port**: Ensure backend runs on port 5001
+4. **Verify Environment**: Check backend/.env configuration

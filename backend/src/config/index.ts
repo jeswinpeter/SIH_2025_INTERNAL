@@ -80,8 +80,8 @@ const config: Config = {
   UPLOAD_PATH: process.env.UPLOAD_PATH || 'uploads/',
   
   BCRYPT_ROUNDS: parseInt(process.env.BCRYPT_ROUNDS || '12', 10),
-  RATE_LIMIT_WINDOW: parseInt(process.env.RATE_LIMIT_WINDOW || '15', 10), // 15 minutes
-  RATE_LIMIT_MAX: parseInt(process.env.RATE_LIMIT_MAX || '100', 10),
+  RATE_LIMIT_WINDOW: parseInt(process.env.RATE_LIMIT_WINDOW || '1', 10), // 1 minute for development
+  RATE_LIMIT_MAX: parseInt(process.env.RATE_LIMIT_MAX || '1000', 10), // 1000 requests per minute for development
   
   LOG_LEVEL: process.env.LOG_LEVEL || 'info',
   LOG_FILE: process.env.LOG_FILE || 'logs/app.log',

@@ -399,6 +399,101 @@ class TestingService {
       updatedAt: new Date('2023-01-01T00:00:00Z')
     };
   }
+
+  // Get sample institutions for admin dashboard
+  getSampleInstitutionsForAdmin(filters: {
+    status?: string;
+    isAuthorized?: boolean;
+    page?: number;
+    limit?: number;
+  } = {}) {
+    const allInstitutions = [
+      {
+        id: 'inst_001',
+        name: 'Sample University',
+        email: 'admin@sampleuniversity.edu',
+        contactPerson: 'Dr. John Smith',
+        walletAddress: '0x1234567890123456789012345678901234567890',
+        verificationStatus: 'approved',
+        isAuthorized: true,
+        submittedAt: '2024-01-15T10:00:00Z',
+        documentsCount: 5
+      },
+      {
+        id: 'inst_002',
+        name: 'Tech Institute',
+        email: 'contact@techinstitute.edu',
+        contactPerson: 'Prof. Sarah Wilson',
+        walletAddress: '0xabcdef1234567890abcdef1234567890abcdef12',
+        verificationStatus: 'pending',
+        isAuthorized: false,
+        submittedAt: '2024-03-20T14:30:00Z',
+        documentsCount: 3
+      },
+      {
+        id: 'inst_003',
+        name: 'Digital Learning Academy',
+        email: 'info@digitallearning.edu',
+        contactPerson: 'Dr. Michael Chen',
+        walletAddress: '0x9876543210987654321098765432109876543210',
+        verificationStatus: 'under_review',
+        isAuthorized: false,
+        submittedAt: '2024-03-18T09:15:00Z',
+        documentsCount: 4
+      },
+      {
+        id: 'inst_004',
+        name: 'Innovation College',
+        email: 'admin@innovationcollege.edu',
+        contactPerson: 'Dean Lisa Rodriguez',
+        walletAddress: '0x4567890123456789012345678901234567890123',
+        verificationStatus: 'rejected',
+        isAuthorized: false,
+        submittedAt: '2024-02-10T16:45:00Z',
+        documentsCount: 2
+      },
+      {
+        id: 'inst_005',
+        name: 'Future Skills Academy',
+        email: 'contact@futureskills.edu',
+        contactPerson: 'Dr. James Parker',
+        walletAddress: '0x7890123456789012345678901234567890123456',
+        verificationStatus: 'approved',
+        isAuthorized: true,
+        submittedAt: '2024-01-22T11:20:00Z',
+        documentsCount: 6
+      }
+    ];
+
+    let filteredInstitutions = allInstitutions;
+
+    // Apply filters
+    if (filters.status) {
+      filteredInstitutions = filteredInstitutions.filter(inst => 
+        inst.verificationStatus === filters.status
+      );
+    }
+
+    if (filters.isAuthorized !== undefined) {
+      filteredInstitutions = filteredInstitutions.filter(inst => 
+        inst.isAuthorized === filters.isAuthorized
+      );
+    }
+
+    // Apply pagination
+    const page = filters.page || 1;
+    const limit = filters.limit || 10;
+    const startIndex = (page - 1) * limit;
+    const endIndex = startIndex + limit;
+    const paginatedInstitutions = filteredInstitutions.slice(startIndex, endIndex);
+
+    return {
+      institutions: paginatedInstitutions,
+      total: filteredInstitutions.length,
+      page: page,
+      totalPages: Math.ceil(filteredInstitutions.length / limit)
+    };
+  }
 }
 
 const testingService = new TestingService();
